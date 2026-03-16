@@ -1,115 +1,217 @@
-<p align="center">
-	<img alt="logo" src="https://oscimg.oschina.net/oscnet/up-d3d0a9303e11d522a06cd263f3079027715.png">
-</p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">RuoYi v3.9.1</h1>
-<h4 align="center">基于SpringBoot+Vue前后端分离的Java快速开发框架</h4>
-<p align="center">
-	<a href="https://gitee.com/y_project/RuoYi-Vue/stargazers"><img src="https://gitee.com/y_project/RuoYi-Vue/badge/star.svg?theme=dark"></a>
-	<a href="https://gitee.com/y_project/RuoYi-Vue"><img src="https://img.shields.io/badge/RuoYi-v3.9.1-brightgreen.svg"></a>
-	<a href="https://gitee.com/y_project/RuoYi-Vue/blob/master/LICENSE"><img src="https://img.shields.io/github/license/mashape/apistatus.svg"></a>
-</p>
+# PawNexus ERP
 
-## 平台简介
+基于 `RuoYi-Vue 3.9.1` 定制的宠物经销商 ERP 项目，覆盖客户、销售、采购、库存、财务、基础数据和组织架构等核心业务模块。
 
-若依是一套全部开源的快速开发平台，毫无保留给个人及企业免费使用。
+当前代码基线采用：
 
-* 本仓库为RuoYi-Vue的Spring Boot 3 的版本，保持同步更新。
-* 后端采用Spring Boot3、Spring Security、Redis & Jwt。
-* 权限认证使用Jwt，支持多终端认证系统。
-* 支持加载动态权限菜单，多方式轻松权限控制。
-* 高效率开发，使用代码生成器可以一键生成前后端代码。
-* 阿里云折扣场：[点我进入](http://aly.ruoyi.vip)，腾讯云秒杀场：[点我进入](http://txy.ruoyi.vip)&nbsp;&nbsp;
+- 后端：`Spring Boot 3.5.11` + `Spring Security` + `MyBatis`
+- 前端：`Vue 2` + `Element UI`
+- 运行环境：`JDK 17`、`MySQL 8.x`、`Redis`
 
-# 版本分支
+根据 `2026-03-15` 的审计文档，ERP 范围内 29 个功能点已完成 29 个，完成率为 `100%`。详细说明见 `../docs/pet-erp-completion-progress.md`。
 
-RuoYi-Vue 后端项目提供 Spring Boot 2.x / 3.x / 4.x 多版本分支的并行维护。
+## 1. 项目定位
 
-| 名称              | 说明                      | 地址                                                    |
-| :---------------- | :------------------------ | :------------------------------------------------------ |
-| master 默认分支   | Spring Boot 4.x (JDK 17+) | https://gitee.com/y_project/RuoYi-Vue                   |
-| springboot3 分支  | Spring Boot 3.x (JDK 17+) | https://gitee.com/y_project/RuoYi-Vue/tree/springboot3  |
-| springboot2 分支  | Spring Boot 2.x (JDK 8+)  | https://gitee.com/y_project/RuoYi-Vue/tree/springboot2  |  
+本仓库不是通用若依模板展示仓，而是面向宠物经销业务的 ERP 实现版本，目标是提供一套可直接运行、可继续扩展的进销存与财务协同底座。
 
-RuoYi-Vue 前端项目提供 Vue 2.x / 3.x / JavaScript TypeScript 版本均可混用搭配
+核心业务能力包括：
 
-| 项目名称      | **RuoYi-Vue** | **RuoYi-Vue3** | **RuoYi-Vue3-TypeScript**   |
-| :---          | :---          | :---           | :---                        |
-| **前端框架**  | Vue 2        | Vue 3          | Vue 3                       |
-| **脚本语言**  | JavaScript   | JavaScript     | TypeScript                  |
-| **构建工具**  | Vue CLI      | Vite           | Vite                        |
-| **UI 组件库** | Element UI   | Element Plus   | Element Plus                |
-| **状态管理**  | Vuex         | Pinia          | Pinia                       |
-| **路由管理**  | Vue Router 3 | Vue Router 4   | Vue Router 4                |
-| **核心特点**  | 1. 技术栈经典稳定<br>2. 社区资料丰富<br>3. 当前维护重心已转移 | 1. 现代前端技术栈<br>2. 开发体验与性能更优<br>3. 官方主推的活跃版本 | 1. 类型加持，减少沟通成本<br>2. 开发时有提示，效率更高<br>3. 多人协作企业级开发项目 |
-| **仓库地址**  | [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue) | [RuoYi-Vue3](https://gitcode.com/yangzongzhuan/RuoYi-Vue3) | [RuoYi-Vue3-TypeScript](https://gitcode.com/yangzongzhuan/RuoYi-Vue3/tree/typescript) |
+- 首页仪表盘：快捷入口、待办聚合、今日与本月经营指标
+- 客户管理：客户档案、客户跟进、客户导入、历史订单
+- 销售管理：销售订单、销售出库、销售退货、销售换货、销售报表
+- 采购管理：采购订单、采购入库、采购退货、采购报表
+- 库存管理：库存台账、出入库流水、调拨、库存预警、库存报表
+- 财务管理：应收、应付、收款、付款、其他收入
+- 基础数据：商品、分类、供应商、仓库
+- 组织架构：部门、岗位、人员，复用若依系统模块
 
-## 内置功能
+## 2. 目录结构
 
-1.  用户管理：用户是系统操作者，该功能主要完成系统用户配置。
-2.  部门管理：配置系统组织机构（公司、部门、小组），树结构展现支持数据权限。
-3.  岗位管理：配置系统用户所属担任职务。
-4.  菜单管理：配置系统菜单，操作权限，按钮权限标识等。
-5.  角色管理：角色菜单权限分配、设置角色按机构进行数据范围权限划分。
-6.  字典管理：对系统中经常使用的一些较为固定的数据进行维护。
-7.  参数管理：对系统动态配置常用参数。
-8.  通知公告：系统通知公告信息发布维护。
-9.  操作日志：系统正常操作日志记录和查询；系统异常信息日志记录和查询。
-10. 登录日志：系统登录日志记录查询包含登录异常。
-11. 在线用户：当前系统中活跃用户状态监控。
-12. 定时任务：在线（添加、修改、删除)任务调度包含执行结果日志。
-13. 代码生成：前后端代码的生成（java、html、xml、sql）支持CRUD下载 。
-14. 系统接口：根据业务代码自动生成相关的api接口文档。
-15. 服务监控：监视当前系统CPU、内存、磁盘、堆栈等相关信息。
-16. 缓存监控：对系统的缓存信息查询，命令统计等。
-17. 在线构建器：拖动表单元素生成相应的HTML代码。
-18. 连接池监视：监视当前系统数据库连接池状态，可进行分析SQL找出系统性能瓶颈。
+```text
+ruoyi-vue/
+├── ruoyi-admin/        Spring Boot 启动模块与 Web Controller
+├── ruoyi-framework/    安全、鉴权、全局配置
+├── ruoyi-system/       若依系统管理模块
+├── ruoyi-quartz/       定时任务模块
+├── ruoyi-generator/    代码生成模块
+├── ruoyi-common/       通用工具与基础能力
+├── ruoyi-pet/          ERP 业务域模型、Mapper、Service
+├── ruoyi-ui/           Vue 2 前端
+├── sql/                若依基础库与部分 ERP 菜单 SQL
+└── README.md           当前文件
+```
 
-## 在线体验
+ERP 相关核心路径：
 
-- admin/admin123  
-- 陆陆续续收到一些打赏，为了更好的体验已用于演示服务器升级。谢谢各位小伙伴。
+- 后端控制器：`ruoyi-admin/src/main/java/com/ruoyi/web/controller/pet`
+- 后端业务代码：`ruoyi-pet/src/main/java/com/ruoyi/pet`
+- 前端页面：`ruoyi-ui/src/views/pet`
+- 前端接口：`ruoyi-ui/src/api/pet`
+- ERP 设计与审计文档：`../docs`
+- ERP 业务 SQL：`../sql`
 
-演示地址：http://vue.ruoyi.vip  
-文档地址：http://doc.ruoyi.vip
+## 3. 已实现模块
 
-## 演示图
+| 一级模块 | 二级能力 |
+|---|---|
+| 首页 | 仪表盘、待办工作台、实时经营指标 |
+| 客户管理 | 客户档案 CRUD、客户跟进、客户导入、历史订单 |
+| 销售管理 | 销售订单、销售出库、销售退货、销售换货、销售报表 |
+| 采购管理 | 采购订单、采购入库、采购退货、采购报表 |
+| 库存管理 | 库存台账、库存流水、调拨管理、库存预警、库存报表 |
+| 财务管理 | 应收账款、应付账款、收款单、付款单、其他收入 |
+| 基础数据 | 商品分类、商品、供应商、仓库 |
+| 组织架构 | 部门、岗位、用户、角色权限 |
 
-<table>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/cd1f90be5f2684f4560c9519c0f2a232ee8.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/1cbcf0e6f257c7d3a063c0e3f2ff989e4b3.jpg"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-8074972883b5ba0622e13246738ebba237a.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-9f88719cdfca9af2e58b352a20e23d43b12.png"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-39bf2584ec3a529b0d5a3b70d15c9b37646.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-936ec82d1f4872e1bc980927654b6007307.png"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-b2d62ceb95d2dd9b3fbe157bb70d26001e9.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-d67451d308b7a79ad6819723396f7c3d77a.png"/></td>
-    </tr>	 
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/5e8c387724954459291aafd5eb52b456f53.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/644e78da53c2e92a95dfda4f76e6d117c4b.jpg"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-8370a0d02977eebf6dbf854c8450293c937.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-49003ed83f60f633e7153609a53a2b644f7.png"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-d4fe726319ece268d4746602c39cffc0621.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-c195234bbcd30be6927f037a6755e6ab69c.png"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/b6115bc8c31de52951982e509930b20684a.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-5e4daac0bb59612c5038448acbcef235e3a.png"/></td>
-    </tr>
-</table>
+相关文档：
 
+- 实施方案：`../docs/ruoyi-vue-pet-erp-implementation.md`
+- 完成进度：`../docs/pet-erp-completion-progress.md`
+- 测试用例 Excel：`../docs/pet-erp-core-test-cases.xlsx`
 
-## 若依前后端分离交流群
+## 4. 环境要求
 
-QQ群： [![加入QQ群](https://img.shields.io/badge/已满-937441-blue.svg)](https://jq.qq.com/?_wv=1027&k=5bVB1og) [![加入QQ群](https://img.shields.io/badge/已满-887144332-blue.svg)](https://jq.qq.com/?_wv=1027&k=5eiA4DH) [![加入QQ群](https://img.shields.io/badge/已满-180251782-blue.svg)](https://jq.qq.com/?_wv=1027&k=5AxMKlC) [![加入QQ群](https://img.shields.io/badge/已满-104180207-blue.svg)](https://jq.qq.com/?_wv=1027&k=51G72yr) [![加入QQ群](https://img.shields.io/badge/已满-186866453-blue.svg)](https://jq.qq.com/?_wv=1027&k=VvjN2nvu) [![加入QQ群](https://img.shields.io/badge/已满-201396349-blue.svg)](https://jq.qq.com/?_wv=1027&k=5vYAqA05) [![加入QQ群](https://img.shields.io/badge/已满-101456076-blue.svg)](https://jq.qq.com/?_wv=1027&k=kOIINEb5) [![加入QQ群](https://img.shields.io/badge/已满-101539465-blue.svg)](https://jq.qq.com/?_wv=1027&k=UKtX5jhs) [![加入QQ群](https://img.shields.io/badge/已满-264312783-blue.svg)](https://jq.qq.com/?_wv=1027&k=EI9an8lJ) [![加入QQ群](https://img.shields.io/badge/已满-167385320-blue.svg)](https://jq.qq.com/?_wv=1027&k=SWCtLnMz) [![加入QQ群](https://img.shields.io/badge/已满-104748341-blue.svg)](https://jq.qq.com/?_wv=1027&k=96Dkdq0k) [![加入QQ群](https://img.shields.io/badge/已满-160110482-blue.svg)](https://jq.qq.com/?_wv=1027&k=0fsNiYZt) [![加入QQ群](https://img.shields.io/badge/已满-170801498-blue.svg)](https://jq.qq.com/?_wv=1027&k=7xw4xUG1) [![加入QQ群](https://img.shields.io/badge/已满-108482800-blue.svg)](https://jq.qq.com/?_wv=1027&k=eCx8eyoJ) [![加入QQ群](https://img.shields.io/badge/已满-101046199-blue.svg)](https://jq.qq.com/?_wv=1027&k=SpyH2875) [![加入QQ群](https://img.shields.io/badge/已满-136919097-blue.svg)](https://jq.qq.com/?_wv=1027&k=tKEt51dz) [![加入QQ群](https://img.shields.io/badge/已满-143961921-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=0vBbSb0ztbBgVtn3kJS-Q4HUNYwip89G&authKey=8irq5PhutrZmWIvsUsklBxhj57l%2F1nOZqjzigkXZVoZE451GG4JHPOqW7AW6cf0T&noverify=0&group_code=143961921) [![加入QQ群](https://img.shields.io/badge/已满-174951577-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=ZFAPAbp09S2ltvwrJzp7wGlbopsc0rwi&authKey=HB2cxpxP2yspk%2Bo3WKTBfktRCccVkU26cgi5B16u0KcAYrVu7sBaE7XSEqmMdFQp&noverify=0&group_code=174951577) [![加入QQ群](https://img.shields.io/badge/已满-161281055-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=Fn2aF5IHpwsy8j6VlalNJK6qbwFLFHat&authKey=uyIT%2B97x2AXj3odyXpsSpVaPMC%2Bidw0LxG5MAtEqlrcBcWJUA%2FeS43rsF1Tg7IRJ&noverify=0&group_code=161281055) [![加入QQ群](https://img.shields.io/badge/已满-138988063-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=XIzkm_mV2xTsUtFxo63bmicYoDBA6Ifm&authKey=dDW%2F4qsmw3x9govoZY9w%2FoWAoC4wbHqGal%2BbqLzoS6VBarU8EBptIgPKN%2FviyC8j&noverify=0&group_code=138988063) [![加入QQ群](https://img.shields.io/badge/已满-151450850-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=DkugnCg68PevlycJSKSwjhFqfIgrWWwR&authKey=pR1Pa5lPIeGF%2FFtIk6d%2FGB5qFi0EdvyErtpQXULzo03zbhopBHLWcuqdpwY241R%2F&noverify=0&group_code=151450850) [![加入QQ群](https://img.shields.io/badge/已满-224622315-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=F58bgRa-Dp-rsQJThiJqIYv8t4-lWfXh&authKey=UmUs4CVG5OPA1whvsa4uSespOvyd8%2FAr9olEGaWAfdLmfKQk%2FVBp2YU3u2xXXt76&noverify=0&group_code=224622315) [![加入QQ群](https://img.shields.io/badge/已满-287842588-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=Nxb2EQ5qozWa218Wbs7zgBnjLSNk_tVT&authKey=obBKXj6SBKgrFTJZx0AqQnIYbNOvBB2kmgwWvGhzxR67RoRr84%2Bus5OadzMcdJl5&noverify=0&group_code=287842588) [![加入QQ群](https://img.shields.io/badge/已满-187944233-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=numtK1M_I4eVd2Gvg8qtbuL8JgX42qNh&authKey=giV9XWMaFZTY%2FqPlmWbkB9g3fi0Ev5CwEtT9Tgei0oUlFFCQLDp4ozWRiVIzubIm&noverify=0&group_code=187944233) [![加入QQ群](https://img.shields.io/badge/已满-228578329-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=G6r5KGCaa3pqdbUSXNIgYloyb8e0_L0D&authKey=4w8tF1eGW7%2FedWn%2FHAypQksdrML%2BDHolQSx7094Agm7Luakj9EbfPnSTxSi2T1LQ&noverify=0&group_code=228578329) [![加入QQ群](https://img.shields.io/badge/已满-191164766-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=GsOo-OLz53J8y_9TPoO6XXSGNRTgbFxA&authKey=R7Uy%2Feq%2BZsoKNqHvRKhiXpypW7DAogoWapOawUGHokJSBIBIre2%2FoiAZeZBSLuBc&noverify=0&group_code=191164766) [![加入QQ群](https://img.shields.io/badge/已满-174569686-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=PmYavuzsOthVqfdAPbo4uAeIbu7Ttjgc&authKey=p52l8%2FXa4PS1JcEmS3VccKSwOPJUZ1ZfQ69MEKzbrooNUljRtlKjvsXf04bxNp3G&noverify=0&group_code=174569686) [![加入QQ群](https://img.shields.io/badge/127358632-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=M9y5NjAl44lAL_Vh2crmEehZU_PMU6KS&authKey=ZSDz8hEREWSaPuxQV3gEwqGIaGjfRNnkB4rJjf0IvXhrSUGSGwQFmBA%2Boe8HFxyl&noverify=0&group_code=127358632) 点击按钮入群。
+建议本地开发环境：
+
+- `JDK 17`
+- `Maven 3.9+`
+- `Node.js 16 LTS` 或 `18 LTS`
+- `MySQL 8.x`
+- `Redis 6+`
+
+默认开发配置位于：
+
+- 后端主配置：`ruoyi-admin/src/main/resources/application.yml`
+- 数据源配置：`ruoyi-admin/src/main/resources/application-druid.yml`
+- 前端代理配置：`ruoyi-ui/vue.config.js`
+
+当前仓库默认开发参数：
+
+- 后端端口：`8080`
+- 前端开发端口：`80`
+- Redis：`localhost:6379`
+- MySQL：`localhost:3306/ry-vue`
+
+如需本地调整，请优先修改配置文件后再启动服务。
+
+## 5. 数据库初始化
+
+建议按照下面顺序导入 SQL：
+
+1. `sql/ry_20250522.sql`
+2. `sql/quartz.sql`
+3. `../sql/pet_erp_schema.sql`
+4. `../sql/pet_erp_menu.sql`
+5. `sql/pet_erp_base_menu.sql`
+6. `sql/pet_erp_sale_menu.sql`
+7. `sql/pet_erp_sale_outbound_menu.sql`
+8. `sql/pet_erp_sale_return_menu.sql`
+9. `sql/pet_erp_purchase_menu.sql`
+10. `sql/pet_erp_purchase_receipt_menu.sql`
+11. `sql/pet_erp_purchase_return_menu.sql`
+12. `sql/pet_erp_inventory_menu.sql`
+13. `sql/pet_erp_transfer_menu.sql`
+14. `../sql/pet_erp_demo_data.sql`（可选）
+
+说明：
+
+- 若依基础表与权限表来自 `ruoyi-vue/sql`
+- ERP 业务表、总菜单和演示数据来自仓库根目录 `sql`
+- ERP 表统一使用 `pet_*` 前缀
+- 权限标识统一使用 `pet:module:action`
+
+## 6. 启动方式
+
+### 6.1 启动后端
+
+在 `ruoyi-vue/` 目录执行：
+
+```bash
+mvn clean package -Dmaven.test.skip=true
+java -jar ruoyi-admin/target/ruoyi-admin.jar
+```
+
+也可以使用仓库内脚本：
+
+```bash
+bin\package.bat
+bin\run.bat
+```
+
+如果只想本地开发联调，也可以直接在 IDE 中运行 `ruoyi-admin` 的启动类。
+
+### 6.2 启动前端
+
+在 `ruoyi-vue/ruoyi-ui/` 目录执行：
+
+```bash
+npm install
+npm run dev
+```
+
+默认访问地址：
+
+- 前端：`http://localhost`
+- 后端接口：`http://localhost:8080`
+- Swagger UI：`http://localhost:8080/swagger-ui.html`
+- OpenAPI：`http://localhost:8080/v3/api-docs`
+
+## 7. 业务代码位置
+
+### 后端模块映射
+
+- 客户：`PetCustomerController`、`PetCustomerFollowController`
+- 销售：`PetSaleOrderController`、`PetSaleOutboundController`、`PetSaleReturnController`、`PetSaleExchangeController`
+- 采购：`PetPurchaseOrderController`、`PetPurchaseReceiptController`、`PetPurchaseReturnController`
+- 库存：`PetStockController`、`PetStockTxnController`、`PetTransferOrderController`
+- 财务：`PetArBillController`、`PetApBillController`、`PetReceiptOrderController`、`PetPaymentOrderController`、`PetOtherIncomeController`
+- 基础数据：`PetProductController`、`PetProductCategoryController`、`PetSupplierController`、`PetWarehouseController`
+
+### 前端页面映射
+
+- 仪表盘：`ruoyi-ui/src/views/pet/dashboard`
+- 客户：`ruoyi-ui/src/views/pet/customer`
+- 销售：`ruoyi-ui/src/views/pet/sale`
+- 采购：`ruoyi-ui/src/views/pet/purchase`
+- 库存：`ruoyi-ui/src/views/pet/inventory`
+- 财务：`ruoyi-ui/src/views/pet/finance`
+- 基础数据：`ruoyi-ui/src/views/pet/base`
+
+## 8. 测试与验收资料
+
+仓库根目录包含一组本地联调用脚本，可用于接口探测和基础回归：
+
+- `../run_tests.js`
+- `../run_full_tests.js`
+- `../run_business_tests.js`
+- `../disable_captcha.js`
+- `../restore_captcha.js`
+
+文档与测试资产：
+
+- 审计进度：`../docs/pet-erp-completion-progress.md`
+- 测试用例表：`../docs/pet-erp-core-test-cases.xlsx`
+
+如果你已经准备好 token 文件和本地环境，可以在仓库根目录执行这些脚本做快速验证。
+
+## 9. 常用开发说明
+
+- 业务代码优先放在 `com.ruoyi.pet.*`
+- 保持现有分层：`controller -> service -> mapper -> domain`
+- 新增前端接口时，优先归档到 `ruoyi-ui/src/api/pet`
+- 新增 ERP 菜单或权限时，保持 `pet:module:action` 命名风格
+- 修改前端环境变量或代理配置后，需要重启 `npm run dev`
+- 本地联调依赖 MySQL 和 Redis；如果其中一个未启动，登录、菜单、验证码或缓存相关功能可能异常
+
+## 10. 后续建议
+
+当前版本已经具备核心进销存主链路和基础经营分析能力。下一阶段建议优先推进：
+
+1. 报表口径统一与仪表盘钻取
+2. 更完整的异常场景测试与 UAT
+3. 审批链增强与经营分析深化
+
+如果你准备继续扩展功能，建议先阅读：
+
+- `../docs/ruoyi-vue-pet-erp-implementation.md`
+- `../docs/pet-erp-completion-progress.md`
