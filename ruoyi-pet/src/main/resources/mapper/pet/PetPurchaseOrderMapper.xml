@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetPurchaseOrderMapper">
+
+    <resultMap type="PetPurchaseOrder" id="PetPurchaseOrderResult">
+        <result property="orderId" column="order_id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="purchaserId" column="purchaser_id"/>
+        <result property="purchaserName" column="purchaser_name"/>
+        <result property="orderDate" column="order_date"/>
+        <result property="status" column="status"/>
+        <result property="approvalStatus" column="approval_status"/>
+        <result property="receiptStatus" column="receipt_status"/>
+        <result property="totalQty" column="total_qty"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="paidAmount" column="paid_amount"/>
+        <result property="reviewById" column="review_by_id"/>
+        <result property="reviewByName" column="review_by_name"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <resultMap type="PetPurchaseOrderItem" id="PetPurchaseOrderItemResult">
+        <result property="itemId" column="item_id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="lineNo" column="line_no"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="specModel" column="spec_model"/>
+        <result property="unit" column="unit"/>
+        <result property="qty" column="qty"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="taxRate" column="tax_rate"/>
+        <result property="taxAmount" column="tax_amount"/>
+        <result property="lineAmount" column="line_amount"/>
+        <result property="receivedQty" column="received_qty"/>
+        <result property="returnedQty" column="returned_qty"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectPetPurchaseOrderVo">
+        select order_id, order_no, supplier_id, supplier_name, warehouse_id, warehouse_name,
+               purchaser_id, purchaser_name, order_date, status, approval_status,
+               receipt_status, total_qty, total_amount, paid_amount,
+               review_by_id, review_by_name, review_time, remark,
+               create_by, create_time, update_by, update_time, del_flag
+        from pet_purchase_order
+    </sql>
+
+    <select id="selectPetPurchaseOrderById" parameterType="Long" resultMap="PetPurchaseOrderResult">
+        <include refid="selectPetPurchaseOrderVo"/>
+        where order_id = #{orderId}
+          and del_flag = '0'
+    </select>
+
+    <select id="selectPetPurchaseOrderList" parameterType="PetPurchaseOrder" resultMap="PetPurchaseOrderResult">
+        <include refid="selectPetPurchaseOrderVo"/>
+        <where>
+            del_flag = '0'
+            <if test="orderNo != null and orderNo != ''">
+                and order_no like concat('%', #{orderNo}, '%')
+            </if>
+            <if test="supplierName != null and supplierName != ''">
+                and supplier_name like concat('%', #{supplierName}, '%')
+            </if>
+            <if test="purchaserName != null and purchaserName != ''">
+                and purchaser_name like concat('%', #{purchaserName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="approvalStatus != null and approvalStatus != ''">
+                and approval_status = #{approvalStatus}
+            </if>
+            <if test="params != null and params.beginOrderDate != null and params.beginOrderDate != ''">
+                and order_date &gt;= #{params.beginOrderDate}
+            </if>
+            <if test="params != null and params.endOrderDate != null and params.endOrderDate != ''">
+                and order_date &lt;= #{params.endOrderDate}
+            </if>
+        </where>
+        order by order_id desc
+    </select>
+
+    <select id="checkOrderNoUnique" parameterType="String" resultMap="PetPurchaseOrderResult">
+        <include refid="selectPetPurchaseOrderVo"/>
+        where order_no = #{orderNo}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectPetPurchaseOrderItemList" parameterType="Long" resultMap="PetPurchaseOrderItemResult">
+        select item_id, order_id, line_no, product_id, product_code, product_name, spec_model,
+               unit, qty, unit_price, tax_rate, tax_amount, line_amount,
+               received_qty, returned_qty, remark
+        from pet_purchase_order_item
+        where order_id = #{orderId}
+        order by line_no asc, item_id asc
+    </select>
+
+    <insert id="insertPetPurchaseOrder" parameterType="PetPurchaseOrder" useGeneratedKeys="true" keyProperty="orderId">
+        insert into pet_purchase_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            order_no,
+            supplier_id,
+            supplier_name,
+            warehouse_id,
+            warehouse_name,
+            purchaser_id,
+            purchaser_name,
+            order_date,
+            status,
+            approval_status,
+            receipt_status,
+            total_qty,
+            total_amount,
+            paid_amount,
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{orderNo},
+            #{supplierId},
+            #{supplierName},
+            #{warehouseId},
+            #{warehouseName},
+            #{purchaserId},
+            #{purchaserName},
+            #{orderDate},
+            #{status},
+            #{approvalStatus},
+            #{receiptStatus},
+            #{totalQty},
+            #{totalAmount},
+            #{paidAmount},
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updatePetPurchaseOrder" parameterType="PetPurchaseOrder">
+        update pet_purchase_order
+        <set>
+            supplier_id = #{supplierId},
+            supplier_name = #{supplierName},
+            warehouse_id = #{warehouseId},
+            warehouse_name = #{warehouseName},
+            purchaser_id = #{purchaserId},
+            purchaser_name = #{purchaserName},
+            order_date = #{orderDate},
+            total_qty = #{totalQty},
+            total_amount = #{totalAmount},
+            paid_amount = #{paidAmount},
+            remark = #{remark},
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <update id="updatePetPurchaseOrderStatus" parameterType="PetPurchaseOrder">
+        update pet_purchase_order
+        <set>
+            <if test="orderNo != null and orderNo != ''">order_no = #{orderNo},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="approvalStatus != null and approvalStatus != ''">approval_status = #{approvalStatus},</if>
+            <if test="receiptStatus != null and receiptStatus != ''">receipt_status = #{receiptStatus},</if>
+            review_by_id = #{reviewById},
+            review_by_name = #{reviewByName},
+            review_time = #{reviewTime},
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <update id="deletePetPurchaseOrderByIds">
+        update pet_purchase_order
+        set del_flag = '2',
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where order_id in
+        <foreach collection="orderIds" item="orderId" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </update>
+
+    <delete id="deletePetPurchaseOrderItemByOrderId" parameterType="Long">
+        delete from pet_purchase_order_item
+        where order_id = #{orderId}
+    </delete>
+
+    <delete id="deletePetPurchaseOrderItemByOrderIds" parameterType="Long">
+        delete from pet_purchase_order_item
+        where order_id in
+        <foreach collection="array" item="orderId" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+    <insert id="batchPetPurchaseOrderItem">
+        insert into pet_purchase_order_item (
+            order_id, line_no, product_id, product_code, product_name, spec_model,
+            unit, qty, unit_price, tax_rate, tax_amount, line_amount,
+            received_qty, returned_qty, remark
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.orderId}, #{item.lineNo}, #{item.productId}, #{item.productCode},
+                #{item.productName}, #{item.specModel}, #{item.unit}, #{item.qty},
+                #{item.unitPrice}, #{item.taxRate}, #{item.taxAmount}, #{item.lineAmount},
+                #{item.receivedQty}, #{item.returnedQty}, #{item.remark}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updatePetPurchaseOrderReceiptStatus">
+        update pet_purchase_order
+        set receipt_status = #{receiptStatus},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where order_id = #{orderId}
+    </update>
+
+    <update id="updatePetPurchaseOrderItemReceivedQty">
+        update pet_purchase_order_item
+        set received_qty = #{receivedQty}
+        where item_id = #{itemId}
+    </update>
+
+    <update id="updatePetPurchaseOrderItemReturnedQty">
+        update pet_purchase_order_item
+        set returned_qty = #{returnedQty}
+        where item_id = #{itemId}
+    </update>
+
+</mapper>

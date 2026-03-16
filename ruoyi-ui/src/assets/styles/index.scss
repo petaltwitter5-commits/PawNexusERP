@@ -10,7 +10,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+  font-family: "Trebuchet MS", "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  color: #2b322e;
+  background:
+    radial-gradient(circle at top right, rgba(244, 178, 94, 0.16), transparent 24%),
+    radial-gradient(circle at bottom left, rgba(79, 159, 143, 0.14), transparent 20%),
+    #f6f3eb;
 }
 
 label {
@@ -20,10 +25,24 @@ label {
 html {
   height: 100%;
   box-sizing: border-box;
+  background: #f6f3eb;
 }
 
 #app {
   height: 100%;
+}
+
+:root {
+  --pet-primary: #2f7d62;
+  --pet-primary-deep: #173c33;
+  --pet-accent: #f4b25e;
+  --pet-accent-soft: #fff3df;
+  --pet-surface: #fffdf8;
+  --pet-surface-muted: #f7f2e8;
+  --pet-border: #e6ddcf;
+  --pet-text: #2b322e;
+  --pet-text-soft: #61716b;
+  --pet-shadow: 0 18px 40px rgba(23, 60, 51, 0.08);
 }
 
 *,
@@ -122,6 +141,51 @@ aside {
 //main-container全局样式
 .app-container {
   padding: 20px;
+}
+
+.app-wrapper {
+  background:
+    radial-gradient(circle at top right, rgba(244, 178, 94, 0.12), transparent 22%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(246, 243, 235, 0.92));
+}
+
+.el-card {
+  border: 1px solid var(--pet-border);
+  border-radius: 18px;
+  box-shadow: var(--pet-shadow);
+  background: rgba(255, 253, 248, 0.94);
+}
+
+.el-card__header {
+  border-bottom: 1px solid rgba(230, 221, 207, 0.86);
+}
+
+.el-dialog {
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.el-form-item__label,
+.el-descriptions-item__label {
+  color: #556560;
+}
+
+.el-button--primary {
+  box-shadow: 0 10px 18px rgba(47, 125, 98, 0.16);
+}
+
+.el-input__inner,
+.el-textarea__inner,
+.el-select .el-input__inner,
+.el-input-number__decrease,
+.el-input-number__increase {
+  border-radius: 12px;
+}
+
+.el-table {
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 253, 248, 0.92);
 }
 
 .components-container {

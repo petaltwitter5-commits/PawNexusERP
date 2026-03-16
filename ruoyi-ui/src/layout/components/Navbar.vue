@@ -8,17 +8,21 @@
       <logo v-show="showLogo" :collapse="false"></logo>
       <top-bar id="topbar-container" class="topbar-container" />
     </template>
+    <div v-if="device !== 'mobile'" class="workspace-strip">
+      <div class="workspace-badge">
+        <span class="workspace-badge__title">宠物经销商 ERP</span>
+        <span class="workspace-badge__meta">{{ todayLabel }}</span>
+      </div>
+      <div class="workspace-points">
+        <span>客户协同</span>
+        <span>商品流转</span>
+        <span>订单履约</span>
+        <span>库存可视</span>
+      </div>
+    </div>
     <div class="right-menu">
       <template v-if="device!=='mobile'">
         <search id="header-search" class="right-menu-item" />
-
-        <el-tooltip content="源码地址" effect="dark" placement="bottom">
-          <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-        <el-tooltip content="文档地址" effect="dark" placement="bottom">
-          <ruo-yi-doc id="ruoyi-doc" class="right-menu-item hover-effect" />
-        </el-tooltip>
 
         <screenfull id="screenfull" class="right-menu-item hover-effect" />
 
@@ -59,8 +63,6 @@ import Hamburger from '@/components/Hamburger'
 import Screenfull from '@/components/Screenfull'
 import SizeSelect from '@/components/SizeSelect'
 import Search from '@/components/HeaderSearch'
-import RuoYiGit from '@/components/RuoYi/Git'
-import RuoYiDoc from '@/components/RuoYi/Doc'
 
 export default {
   emits: ['setLayout'],
@@ -72,9 +74,7 @@ export default {
     Hamburger,
     Screenfull,
     SizeSelect,
-    Search,
-    RuoYiGit,
-    RuoYiDoc
+    Search
   },
   computed: {
     ...mapGetters([
@@ -97,6 +97,10 @@ export default {
       get() {
         return this.$store.state.settings.sidebarLogo
       }
+    },
+    todayLabel() {
+      const today = new Date()
+      return `${today.getFullYear()}.${today.getMonth() + 1}.${today.getDate()}`
     }
   },
   methods: {
@@ -132,8 +136,10 @@ export default {
   height: 50px;
   overflow: hidden;
   position: relative;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  background:
+    linear-gradient(90deg, rgba(255, 251, 244, 0.96), rgba(247, 242, 232, 0.94));
+  border-bottom: 1px solid rgba(230, 221, 207, 0.86);
+  box-shadow: 0 10px 30px rgba(23, 60, 51, 0.06);
   display: flex;
   align-items: center;
   // padding: 0 8px;
@@ -151,7 +157,7 @@ export default {
     margin-right: 8px;
 
     &:hover {
-      background: rgba(0, 0, 0, .025)
+      background: rgba(47, 125, 98, 0.06)
     }
   }
 
@@ -171,6 +177,56 @@ export default {
     align-items: center;
     overflow: hidden;
     margin-left: 8px;
+  }
+
+  .workspace-strip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: 14px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .workspace-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(47, 125, 98, 0.12), rgba(244, 178, 94, 0.16));
+    border: 1px solid rgba(47, 125, 98, 0.12);
+    color: #20493f;
+    white-space: nowrap;
+  }
+
+  .workspace-badge__title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .workspace-badge__meta {
+    font-size: 12px;
+    color: #65756f;
+  }
+
+  .workspace-points {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    min-width: 0;
+
+    span {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(230, 221, 207, 0.9);
+      color: #6a7771;
+      font-size: 12px;
+      white-space: nowrap;
+    }
   }
 
   .errLog-container {
@@ -194,7 +250,7 @@ export default {
       padding: 0 8px;
       height: 100%;
       font-size: 18px;
-      color: #5a5e66;
+      color: #42514c;
       vertical-align: text-bottom;
 
       &.hover-effect {
@@ -202,7 +258,7 @@ export default {
         transition: background .3s;
 
         &:hover {
-          background: rgba(0, 0, 0, .025)
+          background: rgba(47, 125, 98, 0.06)
         }
       }
     }
@@ -221,6 +277,7 @@ export default {
           width: 30px;
           height: 30px;
           border-radius: 50%;
+          border: 2px solid rgba(47, 125, 98, 0.14);
         }
 
         .user-nickname{
@@ -228,7 +285,8 @@ export default {
           bottom: 10px;
           left: 2px;
           font-size: 14px;
-          font-weight: bold;
+          font-weight: 700;
+          color: #2d3834;
         }
 
         .el-icon-caret-bottom {

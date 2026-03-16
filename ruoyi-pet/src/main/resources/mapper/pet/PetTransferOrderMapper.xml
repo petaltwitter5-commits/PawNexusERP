@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetTransferOrderMapper">
+
+    <resultMap type="PetTransferOrder" id="PetTransferOrderResult">
+        <result property="transferId" column="transfer_id"/>
+        <result property="transferNo" column="transfer_no"/>
+        <result property="outWarehouseId" column="out_warehouse_id"/>
+        <result property="outWarehouseName" column="out_warehouse_name"/>
+        <result property="inWarehouseId" column="in_warehouse_id"/>
+        <result property="inWarehouseName" column="in_warehouse_name"/>
+        <result property="transferDate" column="transfer_date"/>
+        <result property="status" column="status"/>
+        <result property="approvalStatus" column="approval_status"/>
+        <result property="totalQty" column="total_qty"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="outboundTime" column="outbound_time"/>
+        <result property="inboundTime" column="inbound_time"/>
+        <result property="reviewById" column="review_by_id"/>
+        <result property="reviewByName" column="review_by_name"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <resultMap type="PetTransferItem" id="PetTransferItemResult">
+        <result property="itemId" column="item_id"/>
+        <result property="transferId" column="transfer_id"/>
+        <result property="lineNo" column="line_no"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="specModel" column="spec_model"/>
+        <result property="unit" column="unit"/>
+        <result property="qty" column="qty"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="lineAmount" column="line_amount"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectPetTransferOrderVo">
+        select transfer_id, transfer_no, out_warehouse_id, out_warehouse_name, in_warehouse_id, in_warehouse_name,
+               transfer_date, status, approval_status, total_qty, total_amount, outbound_time, inbound_time,
+               review_by_id, review_by_name, review_time, remark, create_by, create_time, update_by, update_time, del_flag
+        from pet_transfer_order
+    </sql>
+
+    <select id="selectPetTransferOrderById" parameterType="Long" resultMap="PetTransferOrderResult">
+        <include refid="selectPetTransferOrderVo"/>
+        where transfer_id = #{transferId}
+          and del_flag = '0'
+    </select>
+
+    <select id="selectPetTransferOrderList" parameterType="PetTransferOrder" resultMap="PetTransferOrderResult">
+        <include refid="selectPetTransferOrderVo"/>
+        <where>
+            del_flag = '0'
+            <if test="transferNo != null and transferNo != ''">
+                and transfer_no like concat('%', #{transferNo}, '%')
+            </if>
+            <if test="outWarehouseName != null and outWarehouseName != ''">
+                and out_warehouse_name like concat('%', #{outWarehouseName}, '%')
+            </if>
+            <if test="inWarehouseName != null and inWarehouseName != ''">
+                and in_warehouse_name like concat('%', #{inWarehouseName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="approvalStatus != null and approvalStatus != ''">
+                and approval_status = #{approvalStatus}
+            </if>
+            <if test="params != null and params.beginTransferDate != null and params.beginTransferDate != ''">
+                and transfer_date &gt;= #{params.beginTransferDate}
+            </if>
+            <if test="params != null and params.endTransferDate != null and params.endTransferDate != ''">
+                and transfer_date &lt;= #{params.endTransferDate}
+            </if>
+        </where>
+        order by transfer_id desc
+    </select>
+
+    <select id="checkTransferNoUnique" parameterType="String" resultMap="PetTransferOrderResult">
+        <include refid="selectPetTransferOrderVo"/>
+        where transfer_no = #{transferNo}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectPetTransferItemList" parameterType="Long" resultMap="PetTransferItemResult">
+        select item_id, transfer_id, line_no, product_id, product_code, product_name, spec_model, unit,
+               qty, unit_price, line_amount, remark
+        from pet_transfer_item
+        where transfer_id = #{transferId}
+        order by line_no asc, item_id asc
+    </select>
+
+    <insert id="insertPetTransferOrder" parameterType="PetTransferOrder" useGeneratedKeys="true" keyProperty="transferId">
+        insert into pet_transfer_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            transfer_no,
+            out_warehouse_id,
+            out_warehouse_name,
+            in_warehouse_id,
+            in_warehouse_name,
+            transfer_date,
+            status,
+            approval_status,
+            total_qty,
+            total_amount,
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{transferNo},
+            #{outWarehouseId},
+            #{outWarehouseName},
+            #{inWarehouseId},
+            #{inWarehouseName},
+            #{transferDate},
+            #{status},
+            #{approvalStatus},
+            #{totalQty},
+            #{totalAmount},
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updatePetTransferOrder" parameterType="PetTransferOrder">
+        update pet_transfer_order
+        <set>
+            out_warehouse_id = #{outWarehouseId},
+            out_warehouse_name = #{outWarehouseName},
+            in_warehouse_id = #{inWarehouseId},
+            in_warehouse_name = #{inWarehouseName},
+            transfer_date = #{transferDate},
+            total_qty = #{totalQty},
+            total_amount = #{totalAmount},
+            remark = #{remark},
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where transfer_id = #{transferId}
+    </update>
+
+    <update id="updatePetTransferOrderStatus" parameterType="PetTransferOrder">
+        update pet_transfer_order
+        <set>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="approvalStatus != null and approvalStatus != ''">approval_status = #{approvalStatus},</if>
+            <if test="outboundTime != null">outbound_time = #{outboundTime},</if>
+            <if test="inboundTime != null">inbound_time = #{inboundTime},</if>
+            <if test="reviewById != null">review_by_id = #{reviewById},</if>
+            <if test="reviewByName != null and reviewByName != ''">review_by_name = #{reviewByName},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where transfer_id = #{transferId}
+    </update>
+
+    <update id="deletePetTransferOrderByIds">
+        update pet_transfer_order
+        set del_flag = '2',
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where transfer_id in
+        <foreach collection="transferIds" item="transferId" open="(" separator="," close=")">
+            #{transferId}
+        </foreach>
+    </update>
+
+    <delete id="deletePetTransferItemByTransferId" parameterType="Long">
+        delete from pet_transfer_item
+        where transfer_id = #{transferId}
+    </delete>
+
+    <delete id="deletePetTransferItemByTransferIds" parameterType="Long">
+        delete from pet_transfer_item
+        where transfer_id in
+        <foreach collection="array" item="transferId" open="(" separator="," close=")">
+            #{transferId}
+        </foreach>
+    </delete>
+
+    <insert id="batchPetTransferItem">
+        insert into pet_transfer_item (
+            transfer_id, line_no, product_id, product_code, product_name, spec_model,
+            unit, qty, unit_price, line_amount, remark
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.transferId}, #{item.lineNo}, #{item.productId}, #{item.productCode},
+                #{item.productName}, #{item.specModel}, #{item.unit}, #{item.qty},
+                #{item.unitPrice}, #{item.lineAmount}, #{item.remark}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

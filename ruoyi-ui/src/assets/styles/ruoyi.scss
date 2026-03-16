@@ -92,8 +92,8 @@
   .el-table__header-wrapper, .el-table__fixed-header-wrapper {
     th {
       word-break: break-word;
-      background-color: #f8f8f9;
-      color: #515a6e;
+      background: linear-gradient(180deg, #f8f3e8 0%, #f3ede1 100%);
+      color: #43514c;
       height: 40px;
       font-size: 13px;
     }
@@ -197,6 +197,7 @@
 .el-card__header {
   padding: 14px 15px 7px;
   min-height: 40px;
+  color: #274940;
 }
 
 .el-card__body {

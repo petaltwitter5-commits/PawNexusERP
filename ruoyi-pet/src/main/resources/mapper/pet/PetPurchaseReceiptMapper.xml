@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetPurchaseReceiptMapper">
+
+    <resultMap type="PetPurchaseReceipt" id="PetPurchaseReceiptResult">
+        <result property="receiptId" column="receipt_id"/>
+        <result property="receiptNo" column="receipt_no"/>
+        <result property="purchaseOrderId" column="purchase_order_id"/>
+        <result property="purchaseOrderNo" column="purchase_order_no"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="receiptDate" column="receipt_date"/>
+        <result property="status" column="status"/>
+        <result property="totalQty" column="total_qty"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="apAmount" column="ap_amount"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="operatorName" column="operator_name"/>
+        <result property="finishTime" column="finish_time"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <resultMap type="PetPurchaseReceiptItem" id="PetPurchaseReceiptItemResult">
+        <result property="itemId" column="item_id"/>
+        <result property="receiptId" column="receipt_id"/>
+        <result property="lineNo" column="line_no"/>
+        <result property="purchaseOrderItemId" column="purchase_order_item_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="specModel" column="spec_model"/>
+        <result property="unit" column="unit"/>
+        <result property="qty" column="qty"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="lineAmount" column="line_amount"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectPetPurchaseReceiptVo">
+        select receipt_id, receipt_no, purchase_order_id, purchase_order_no, supplier_id, supplier_name,
+               warehouse_id, warehouse_name, receipt_date, status, total_qty, total_amount, ap_amount,
+               operator_id, operator_name, finish_time, remark, create_by, create_time, update_by, update_time, del_flag
+        from pet_purchase_receipt
+    </sql>
+
+    <select id="selectPetPurchaseReceiptById" parameterType="Long" resultMap="PetPurchaseReceiptResult">
+        <include refid="selectPetPurchaseReceiptVo"/>
+        where receipt_id = #{receiptId}
+          and del_flag = '0'
+    </select>
+
+    <select id="selectPetPurchaseReceiptList" parameterType="PetPurchaseReceipt" resultMap="PetPurchaseReceiptResult">
+        <include refid="selectPetPurchaseReceiptVo"/>
+        <where>
+            del_flag = '0'
+            <if test="receiptNo != null and receiptNo != ''">
+                and receipt_no like concat('%', #{receiptNo}, '%')
+            </if>
+            <if test="purchaseOrderNo != null and purchaseOrderNo != ''">
+                and purchase_order_no like concat('%', #{purchaseOrderNo}, '%')
+            </if>
+            <if test="supplierName != null and supplierName != ''">
+                and supplier_name like concat('%', #{supplierName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="params != null and params.beginReceiptDate != null and params.beginReceiptDate != ''">
+                and receipt_date &gt;= #{params.beginReceiptDate}
+            </if>
+            <if test="params != null and params.endReceiptDate != null and params.endReceiptDate != ''">
+                and receipt_date &lt;= #{params.endReceiptDate}
+            </if>
+        </where>
+        order by receipt_id desc
+    </select>
+
+    <select id="checkReceiptNoUnique" parameterType="String" resultMap="PetPurchaseReceiptResult">
+        <include refid="selectPetPurchaseReceiptVo"/>
+        where receipt_no = #{receiptNo}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectPetPurchaseReceiptItemList" parameterType="Long" resultMap="PetPurchaseReceiptItemResult">
+        select item_id, receipt_id, line_no, purchase_order_item_id, product_id, product_code, product_name,
+               spec_model, unit, qty, unit_price, line_amount, remark
+        from pet_purchase_receipt_item
+        where receipt_id = #{receiptId}
+        order by line_no asc, item_id asc
+    </select>
+
+    <insert id="insertPetPurchaseReceipt" parameterType="PetPurchaseReceipt" useGeneratedKeys="true" keyProperty="receiptId">
+        insert into pet_purchase_receipt
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            receipt_no,
+            purchase_order_id,
+            purchase_order_no,
+            supplier_id,
+            supplier_name,
+            warehouse_id,
+            warehouse_name,
+            receipt_date,
+            status,
+            total_qty,
+            total_amount,
+            ap_amount,
+            operator_id,
+            operator_name,
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{receiptNo},
+            #{purchaseOrderId},
+            #{purchaseOrderNo},
+            #{supplierId},
+            #{supplierName},
+            #{warehouseId},
+            #{warehouseName},
+            #{receiptDate},
+            #{status},
+            #{totalQty},
+            #{totalAmount},
+            #{apAmount},
+            #{operatorId},
+            #{operatorName},
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updatePetPurchaseReceipt" parameterType="PetPurchaseReceipt">
+        update pet_purchase_receipt
+        <set>
+            purchase_order_id = #{purchaseOrderId},
+            purchase_order_no = #{purchaseOrderNo},
+            supplier_id = #{supplierId},
+            supplier_name = #{supplierName},
+            warehouse_id = #{warehouseId},
+            warehouse_name = #{warehouseName},
+            receipt_date = #{receiptDate},
+            total_qty = #{totalQty},
+            total_amount = #{totalAmount},
+            ap_amount = #{apAmount},
+            operator_id = #{operatorId},
+            operator_name = #{operatorName},
+            remark = #{remark},
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where receipt_id = #{receiptId}
+    </update>
+
+    <update id="updatePetPurchaseReceiptStatus" parameterType="PetPurchaseReceipt">
+        update pet_purchase_receipt
+        <set>
+            <if test="status != null and status != ''">status = #{status},</if>
+            operator_id = #{operatorId},
+            operator_name = #{operatorName},
+            finish_time = #{finishTime},
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where receipt_id = #{receiptId}
+    </update>
+
+    <update id="deletePetPurchaseReceiptByIds">
+        update pet_purchase_receipt
+        set del_flag = '2',
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where receipt_id in
+        <foreach collection="receiptIds" item="receiptId" open="(" separator="," close=")">
+            #{receiptId}
+        </foreach>
+    </update>
+
+    <delete id="deletePetPurchaseReceiptItemByReceiptId" parameterType="Long">
+        delete from pet_purchase_receipt_item
+        where receipt_id = #{receiptId}
+    </delete>
+
+    <delete id="deletePetPurchaseReceiptItemByReceiptIds" parameterType="Long">
+        delete from pet_purchase_receipt_item
+        where receipt_id in
+        <foreach collection="array" item="receiptId" open="(" separator="," close=")">
+            #{receiptId}
+        </foreach>
+    </delete>
+
+    <insert id="batchPetPurchaseReceiptItem">
+        insert into pet_purchase_receipt_item (
+            receipt_id, line_no, purchase_order_item_id, product_id, product_code, product_name,
+            spec_model, unit, qty, unit_price, line_amount, remark
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.receiptId}, #{item.lineNo}, #{item.purchaseOrderItemId}, #{item.productId}, #{item.productCode},
+                #{item.productName}, #{item.specModel}, #{item.unit}, #{item.qty}, #{item.unitPrice},
+                #{item.lineAmount}, #{item.remark}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

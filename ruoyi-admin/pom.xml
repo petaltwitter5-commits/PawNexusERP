@@ -48,6 +48,12 @@
             <artifactId>ruoyi-quartz</artifactId>
         </dependency>
 
+        <!-- 宠物ERP-->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-pet</artifactId>
+        </dependency>
+
         <!-- 代码生成-->
         <dependency>
             <groupId>com.ruoyi</groupId>

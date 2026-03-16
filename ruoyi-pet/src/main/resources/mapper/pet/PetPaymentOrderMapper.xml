@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetPaymentOrderMapper">
+
+    <resultMap id="PetPaymentOrderResult" type="PetPaymentOrder">
+        <result property="paymentId" column="payment_id"/>
+        <result property="paymentNo" column="payment_no"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="sourceNo" column="source_no"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="purchaserId" column="purchaser_id"/>
+        <result property="purchaserName" column="purchaser_name"/>
+        <result property="paymentDate" column="payment_date"/>
+        <result property="payMethod" column="pay_method"/>
+        <result property="amount" column="amount"/>
+        <result property="settledAmount" column="settled_amount"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectPetPaymentOrderVo">
+        select payment_id, payment_no, source_type, source_id, source_no, supplier_id, supplier_name,
+               purchaser_id, purchaser_name, payment_date, pay_method, amount, settled_amount,
+               status, remark, create_by, create_time, update_by, update_time
+        from pet_payment_order
+    </sql>
+
+    <select id="selectPetPaymentOrderById" parameterType="Long" resultMap="PetPaymentOrderResult">
+        <include refid="selectPetPaymentOrderVo"/>
+        where payment_id = #{paymentId}
+    </select>
+
+    <select id="selectPetPaymentOrderList" parameterType="PetPaymentOrder" resultMap="PetPaymentOrderResult">
+        <include refid="selectPetPaymentOrderVo"/>
+        <where>
+            <if test="paymentNo != null and paymentNo != ''">
+                and payment_no like concat('%', #{paymentNo}, '%')
+            </if>
+            <if test="sourceNo != null and sourceNo != ''">
+                and source_no like concat('%', #{sourceNo}, '%')
+            </if>
+            <if test="supplierName != null and supplierName != ''">
+                and supplier_name like concat('%', #{supplierName}, '%')
+            </if>
+            <if test="payMethod != null and payMethod != ''">
+                and pay_method = #{payMethod}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="params != null and params.beginPaymentDate != null and params.beginPaymentDate != ''">
+                and payment_date &gt;= #{params.beginPaymentDate}
+            </if>
+            <if test="params != null and params.endPaymentDate != null and params.endPaymentDate != ''">
+                and payment_date &lt;= #{params.endPaymentDate}
+            </if>
+        </where>
+        order by payment_id desc
+    </select>
+
+    <select id="checkPaymentNoUnique" parameterType="String" resultMap="PetPaymentOrderResult">
+        <include refid="selectPetPaymentOrderVo"/>
+        where payment_no = #{paymentNo}
+        limit 1
+    </select>
+
+    <insert id="insertPetPaymentOrder" parameterType="PetPaymentOrder" useGeneratedKeys="true" keyProperty="paymentId">
+        insert into pet_payment_order (
+            payment_no, source_type, source_id, source_no, supplier_id, supplier_name,
+            purchaser_id, purchaser_name, payment_date, pay_method, amount, settled_amount,
+            status, remark, create_by, create_time
+        ) values (
+            #{paymentNo}, #{sourceType}, #{sourceId}, #{sourceNo}, #{supplierId}, #{supplierName},
+            #{purchaserId}, #{purchaserName}, #{paymentDate}, #{payMethod}, #{amount}, #{settledAmount},
+            #{status}, #{remark}, #{createBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updatePetPaymentOrder" parameterType="PetPaymentOrder">
+        update pet_payment_order
+        <set>
+            source_type = #{sourceType},
+            source_id = #{sourceId},
+            source_no = #{sourceNo},
+            supplier_id = #{supplierId},
+            supplier_name = #{supplierName},
+            purchaser_id = #{purchaserId},
+            purchaser_name = #{purchaserName},
+            payment_date = #{paymentDate},
+            pay_method = #{payMethod},
+            amount = #{amount},
+            remark = #{remark},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where payment_id = #{paymentId}
+    </update>
+
+    <update id="updatePetPaymentOrderStatus" parameterType="PetPaymentOrder">
+        update pet_payment_order
+        <set>
+            status = #{status},
+            settled_amount = #{settledAmount},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where payment_id = #{paymentId}
+    </update>
+
+    <delete id="deletePetPaymentOrderByIds">
+        delete from pet_payment_order
+        where payment_id in
+        <foreach collection="paymentIds" item="paymentId" open="(" separator="," close=")">
+            #{paymentId}
+        </foreach>
+    </delete>
+
+</mapper>

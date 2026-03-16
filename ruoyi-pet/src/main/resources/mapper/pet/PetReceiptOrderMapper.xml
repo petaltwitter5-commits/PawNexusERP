@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetReceiptOrderMapper">
+
+    <resultMap id="PetReceiptOrderResult" type="PetReceiptOrder">
+        <result property="receiptId" column="receipt_id"/>
+        <result property="receiptNo" column="receipt_no"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="sourceNo" column="source_no"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="salespersonId" column="salesperson_id"/>
+        <result property="salespersonName" column="salesperson_name"/>
+        <result property="receiptDate" column="receipt_date"/>
+        <result property="payMethod" column="pay_method"/>
+        <result property="amount" column="amount"/>
+        <result property="settledAmount" column="settled_amount"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectPetReceiptOrderVo">
+        select receipt_id, receipt_no, source_type, source_id, source_no, customer_id, customer_name,
+               salesperson_id, salesperson_name, receipt_date, pay_method, amount, settled_amount,
+               status, remark, create_by, create_time, update_by, update_time
+        from pet_receipt_order
+    </sql>
+
+    <select id="selectPetReceiptOrderById" parameterType="Long" resultMap="PetReceiptOrderResult">
+        <include refid="selectPetReceiptOrderVo"/>
+        where receipt_id = #{receiptId}
+    </select>
+
+    <select id="selectPetReceiptOrderList" parameterType="PetReceiptOrder" resultMap="PetReceiptOrderResult">
+        <include refid="selectPetReceiptOrderVo"/>
+        <where>
+            <if test="receiptNo != null and receiptNo != ''">
+                and receipt_no like concat('%', #{receiptNo}, '%')
+            </if>
+            <if test="sourceNo != null and sourceNo != ''">
+                and source_no like concat('%', #{sourceNo}, '%')
+            </if>
+            <if test="customerName != null and customerName != ''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="payMethod != null and payMethod != ''">
+                and pay_method = #{payMethod}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="params != null and params.beginReceiptDate != null and params.beginReceiptDate != ''">
+                and receipt_date &gt;= #{params.beginReceiptDate}
+            </if>
+            <if test="params != null and params.endReceiptDate != null and params.endReceiptDate != ''">
+                and receipt_date &lt;= #{params.endReceiptDate}
+            </if>
+        </where>
+        order by receipt_id desc
+    </select>
+
+    <select id="checkReceiptNoUnique" parameterType="String" resultMap="PetReceiptOrderResult">
+        <include refid="selectPetReceiptOrderVo"/>
+        where receipt_no = #{receiptNo}
+        limit 1
+    </select>
+
+    <insert id="insertPetReceiptOrder" parameterType="PetReceiptOrder" useGeneratedKeys="true" keyProperty="receiptId">
+        insert into pet_receipt_order (
+            receipt_no, source_type, source_id, source_no, customer_id, customer_name,
+            salesperson_id, salesperson_name, receipt_date, pay_method, amount, settled_amount,
+            status, remark, create_by, create_time
+        ) values (
+            #{receiptNo}, #{sourceType}, #{sourceId}, #{sourceNo}, #{customerId}, #{customerName},
+            #{salespersonId}, #{salespersonName}, #{receiptDate}, #{payMethod}, #{amount}, #{settledAmount},
+            #{status}, #{remark}, #{createBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updatePetReceiptOrder" parameterType="PetReceiptOrder">
+        update pet_receipt_order
+        <set>
+            source_type = #{sourceType},
+            source_id = #{sourceId},
+            source_no = #{sourceNo},
+            customer_id = #{customerId},
+            customer_name = #{customerName},
+            salesperson_id = #{salespersonId},
+            salesperson_name = #{salespersonName},
+            receipt_date = #{receiptDate},
+            pay_method = #{payMethod},
+            amount = #{amount},
+            remark = #{remark},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where receipt_id = #{receiptId}
+    </update>
+
+    <update id="updatePetReceiptOrderStatus" parameterType="PetReceiptOrder">
+        update pet_receipt_order
+        <set>
+            status = #{status},
+            settled_amount = #{settledAmount},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where receipt_id = #{receiptId}
+    </update>
+
+    <delete id="deletePetReceiptOrderByIds">
+        delete from pet_receipt_order
+        where receipt_id in
+        <foreach collection="receiptIds" item="receiptId" open="(" separator="," close=")">
+            #{receiptId}
+        </foreach>
+    </delete>
+
+</mapper>

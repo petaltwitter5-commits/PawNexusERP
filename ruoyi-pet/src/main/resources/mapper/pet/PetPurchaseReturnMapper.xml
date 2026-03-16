@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetPurchaseReturnMapper">
+
+    <resultMap type="PetPurchaseReturn" id="PetPurchaseReturnResult">
+        <result property="returnId" column="return_id"/>
+        <result property="returnNo" column="return_no"/>
+        <result property="purchaseOrderId" column="purchase_order_id"/>
+        <result property="purchaseOrderNo" column="purchase_order_no"/>
+        <result property="supplierId" column="supplier_id"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="returnDate" column="return_date"/>
+        <result property="status" column="status"/>
+        <result property="approvalStatus" column="approval_status"/>
+        <result property="totalQty" column="total_qty"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="offsetApAmount" column="offset_ap_amount"/>
+        <result property="reviewById" column="review_by_id"/>
+        <result property="reviewByName" column="review_by_name"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <resultMap type="PetPurchaseReturnItem" id="PetPurchaseReturnItemResult">
+        <result property="itemId" column="item_id"/>
+        <result property="returnId" column="return_id"/>
+        <result property="lineNo" column="line_no"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="specModel" column="spec_model"/>
+        <result property="unit" column="unit"/>
+        <result property="qty" column="qty"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="lineAmount" column="line_amount"/>
+        <result property="reason" column="reason"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectPetPurchaseReturnVo">
+        select return_id, return_no, purchase_order_id, purchase_order_no, supplier_id, supplier_name,
+               warehouse_id, warehouse_name, return_date, status, approval_status, total_qty, total_amount,
+               offset_ap_amount, review_by_id, review_by_name, review_time, remark, create_by, create_time,
+               update_by, update_time, del_flag
+        from pet_purchase_return
+    </sql>
+
+    <select id="selectPetPurchaseReturnById" parameterType="Long" resultMap="PetPurchaseReturnResult">
+        <include refid="selectPetPurchaseReturnVo"/>
+        where return_id = #{returnId}
+          and del_flag = '0'
+    </select>
+
+    <select id="selectPetPurchaseReturnList" parameterType="PetPurchaseReturn" resultMap="PetPurchaseReturnResult">
+        <include refid="selectPetPurchaseReturnVo"/>
+        <where>
+            del_flag = '0'
+            <if test="returnNo != null and returnNo != ''">
+                and return_no like concat('%', #{returnNo}, '%')
+            </if>
+            <if test="purchaseOrderNo != null and purchaseOrderNo != ''">
+                and purchase_order_no like concat('%', #{purchaseOrderNo}, '%')
+            </if>
+            <if test="supplierName != null and supplierName != ''">
+                and supplier_name like concat('%', #{supplierName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="approvalStatus != null and approvalStatus != ''">
+                and approval_status = #{approvalStatus}
+            </if>
+            <if test="params != null and params.beginReturnDate != null and params.beginReturnDate != ''">
+                and return_date &gt;= #{params.beginReturnDate}
+            </if>
+            <if test="params != null and params.endReturnDate != null and params.endReturnDate != ''">
+                and return_date &lt;= #{params.endReturnDate}
+            </if>
+        </where>
+        order by return_id desc
+    </select>
+
+    <select id="checkReturnNoUnique" parameterType="String" resultMap="PetPurchaseReturnResult">
+        <include refid="selectPetPurchaseReturnVo"/>
+        where return_no = #{returnNo}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectPetPurchaseReturnItemList" parameterType="Long" resultMap="PetPurchaseReturnItemResult">
+        select item_id, return_id, line_no, product_id, product_code, product_name, spec_model, unit,
+               qty, unit_price, line_amount, reason, remark
+        from pet_purchase_return_item
+        where return_id = #{returnId}
+        order by line_no asc, item_id asc
+    </select>
+
+    <insert id="insertPetPurchaseReturn" parameterType="PetPurchaseReturn" useGeneratedKeys="true" keyProperty="returnId">
+        insert into pet_purchase_return
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            return_no,
+            purchase_order_id,
+            purchase_order_no,
+            supplier_id,
+            supplier_name,
+            warehouse_id,
+            warehouse_name,
+            return_date,
+            status,
+            approval_status,
+            total_qty,
+            total_amount,
+            offset_ap_amount,
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{returnNo},
+            #{purchaseOrderId},
+            #{purchaseOrderNo},
+            #{supplierId},
+            #{supplierName},
+            #{warehouseId},
+            #{warehouseName},
+            #{returnDate},
+            #{status},
+            #{approvalStatus},
+            #{totalQty},
+            #{totalAmount},
+            #{offsetApAmount},
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updatePetPurchaseReturn" parameterType="PetPurchaseReturn">
+        update pet_purchase_return
+        <set>
+            purchase_order_id = #{purchaseOrderId},
+            purchase_order_no = #{purchaseOrderNo},
+            supplier_id = #{supplierId},
+            supplier_name = #{supplierName},
+            warehouse_id = #{warehouseId},
+            warehouse_name = #{warehouseName},
+            return_date = #{returnDate},
+            total_qty = #{totalQty},
+            total_amount = #{totalAmount},
+            offset_ap_amount = #{offsetApAmount},
+            remark = #{remark},
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where return_id = #{returnId}
+    </update>
+
+    <update id="updatePetPurchaseReturnStatus" parameterType="PetPurchaseReturn">
+        update pet_purchase_return
+        <set>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="approvalStatus != null and approvalStatus != ''">approval_status = #{approvalStatus},</if>
+            <if test="reviewById != null">review_by_id = #{reviewById},</if>
+            <if test="reviewByName != null and reviewByName != ''">review_by_name = #{reviewByName},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where return_id = #{returnId}
+    </update>
+
+    <update id="deletePetPurchaseReturnByIds">
+        update pet_purchase_return
+        set del_flag = '2',
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where return_id in
+        <foreach collection="returnIds" item="returnId" open="(" separator="," close=")">
+            #{returnId}
+        </foreach>
+    </update>
+
+    <delete id="deletePetPurchaseReturnItemByReturnId" parameterType="Long">
+        delete from pet_purchase_return_item
+        where return_id = #{returnId}
+    </delete>
+
+    <delete id="deletePetPurchaseReturnItemByReturnIds" parameterType="Long">
+        delete from pet_purchase_return_item
+        where return_id in
+        <foreach collection="array" item="returnId" open="(" separator="," close=")">
+            #{returnId}
+        </foreach>
+    </delete>
+
+    <insert id="batchPetPurchaseReturnItem">
+        insert into pet_purchase_return_item (
+            return_id, line_no, product_id, product_code, product_name, spec_model, unit,
+            qty, unit_price, line_amount, reason, remark
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.returnId}, #{item.lineNo}, #{item.productId}, #{item.productCode},
+                #{item.productName}, #{item.specModel}, #{item.unit}, #{item.qty},
+                #{item.unitPrice}, #{item.lineAmount}, #{item.reason}, #{item.remark}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

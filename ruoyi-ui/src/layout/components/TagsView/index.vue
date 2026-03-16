@@ -241,9 +241,9 @@ export default {
 .tags-view-container {
   height: 34px;
   width: 100%;
-  background: #fff;
-  border-bottom: 1px solid #d8dce5;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, .12), 0 0 3px 0 rgba(0, 0, 0, .04);
+  background: rgba(255, 251, 244, 0.96);
+  border-bottom: 1px solid rgba(230, 221, 207, 0.9);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.72);
   .tags-view-wrapper {
     .tags-view-item {
       display: inline-block;
@@ -251,13 +251,14 @@ export default {
       cursor: pointer;
       height: 26px;
       line-height: 26px;
-      border: 1px solid #d8dce5;
-      color: #495060;
-      background: #fff;
-      padding: 0 8px;
+      border: 1px solid rgba(215, 205, 190, 0.96);
+      color: #5b6762;
+      background: rgba(255, 253, 248, 0.98);
+      padding: 0 10px;
       font-size: 12px;
       margin-left: 5px;
       margin-top: 4px;
+      border-radius: 999px;
       &:first-of-type {
         margin-left: 15px;
       }
@@ -265,12 +266,13 @@ export default {
         margin-right: 15px;
       }
       &.active {
-        background-color: #42b983;
+        background: linear-gradient(90deg, #2f7d62, #4f9f8f);
         color: #fff;
-        border-color: #42b983;
+        border-color: #2f7d62;
+        box-shadow: 0 8px 18px rgba(47, 125, 98, 0.18);
         &::before {
           content: '';
-          background: #fff;
+          background: #fff7ea;
           display: inline-block;
           width: 8px;
           height: 8px;
@@ -288,22 +290,23 @@ export default {
 
   .contextmenu {
     margin: 0;
-    background: #fff;
+    background: #fffdf8;
     z-index: 3000;
     position: absolute;
     list-style-type: none;
     padding: 5px 0;
-    border-radius: 4px;
+    border-radius: 12px;
     font-size: 12px;
     font-weight: 400;
     color: #333;
-    box-shadow: 2px 2px 3px 0 rgba(0, 0, 0, .3);
+    border: 1px solid rgba(230, 221, 207, 0.9);
+    box-shadow: 0 16px 32px rgba(23, 60, 51, 0.12);
     li {
       margin: 0;
       padding: 7px 16px;
       cursor: pointer;
       &:hover {
-        background: #eee;
+        background: rgba(47, 125, 98, 0.08);
       }
     }
   }
@@ -328,7 +331,7 @@ export default {
         vertical-align: -3px;
       }
       &:hover {
-        background-color: #b4bccc;
+        background-color: rgba(255, 247, 234, 0.26);
         color: #fff;
       }
     }

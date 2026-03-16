@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetStockMapper">
+
+    <resultMap type="PetStock" id="PetStockResult">
+        <result property="stockId" column="stock_id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseCode" column="warehouse_code"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="brand" column="brand"/>
+        <result property="specModel" column="spec_model"/>
+        <result property="unit" column="unit"/>
+        <result property="currentQty" column="current_qty"/>
+        <result property="lockedQty" column="locked_qty"/>
+        <result property="availableQty" column="available_qty"/>
+        <result property="safeQtyMin" column="safe_qty_min"/>
+        <result property="safeQtyMax" column="safe_qty_max"/>
+        <result property="avgCost" column="avg_cost"/>
+        <result property="lastTxnTime" column="last_txn_time"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap type="PetStockTxn" id="PetStockTxnResult">
+        <result property="txnId" column="txn_id"/>
+        <result property="bizType" column="biz_type"/>
+        <result property="bizId" column="biz_id"/>
+        <result property="bizNo" column="biz_no"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productName" column="product_name"/>
+        <result property="brand" column="brand"/>
+        <result property="specModel" column="spec_model"/>
+        <result property="unit" column="unit"/>
+        <result property="direction" column="direction"/>
+        <result property="changeQty" column="change_qty"/>
+        <result property="qtyBefore" column="qty_before"/>
+        <result property="qtyAfter" column="qty_after"/>
+        <result property="unitCost" column="unit_cost"/>
+        <result property="amount" column="amount"/>
+        <result property="businessTime" column="business_time"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="operatorName" column="operator_name"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="selectPetStockVo">
+        select s.stock_id, s.warehouse_id, w.warehouse_code, w.warehouse_name,
+               s.product_id, p.product_code, p.product_name, p.category_name, p.brand, p.spec_model, p.unit,
+               s.current_qty, s.locked_qty, s.available_qty, s.safe_qty_min, s.safe_qty_max, s.avg_cost,
+               s.last_txn_time, s.remark, s.create_by, s.create_time, s.update_by, s.update_time
+        from pet_stock s
+        left join pet_warehouse w on s.warehouse_id = w.warehouse_id
+        left join pet_product p on s.product_id = p.product_id
+    </sql>
+
+    <sql id="petStockWhere">
+        <where>
+            1 = 1
+            <if test="warehouseId != null">
+                and s.warehouse_id = #{warehouseId}
+            </if>
+            <if test="productCode != null and productCode != ''">
+                and p.product_code like concat('%', #{productCode}, '%')
+            </if>
+            <if test="productName != null and productName != ''">
+                and p.product_name like concat('%', #{productName}, '%')
+            </if>
+            <if test="brand != null and brand != ''">
+                and p.brand like concat('%', #{brand}, '%')
+            </if>
+            <if test="warningType == 'shortage'">
+                and s.safe_qty_min &gt; 0
+                and s.available_qty &lt; s.safe_qty_min
+            </if>
+            <if test="warningType == 'overflow'">
+                and s.safe_qty_max &gt; 0
+                and s.current_qty &gt; s.safe_qty_max
+            </if>
+            <if test="warningType == 'normal'">
+                and (s.safe_qty_min = 0 or s.available_qty &gt;= s.safe_qty_min)
+                and (s.safe_qty_max = 0 or s.current_qty &lt;= s.safe_qty_max)
+            </if>
+        </where>
+    </sql>
+
+    <sql id="selectPetStockTxnVo">
+        select t.txn_id, t.biz_type, t.biz_id, t.biz_no, t.warehouse_id, w.warehouse_name,
+               t.product_id, p.product_code, p.product_name, p.brand, p.spec_model, p.unit,
+               t.direction, t.change_qty, t.qty_before, t.qty_after, t.unit_cost, t.amount,
+               t.business_time, t.operator_id, t.operator_name, t.remark, t.create_by, t.create_time
+        from pet_stock_txn t
+        left join pet_warehouse w on t.warehouse_id = w.warehouse_id
+        left join pet_product p on t.product_id = p.product_id
+    </sql>
+
+    <select id="selectPetStock" resultMap="PetStockResult">
+        select stock_id, warehouse_id, product_id, current_qty, locked_qty, available_qty,
+               safe_qty_min, safe_qty_max, avg_cost, last_txn_time, remark, create_by, create_time, update_by, update_time
+        from pet_stock
+        where warehouse_id = #{warehouseId}
+          and product_id = #{productId}
+        limit 1
+    </select>
+
+    <select id="selectPetStockList" parameterType="PetStock" resultMap="PetStockResult">
+        <include refid="selectPetStockVo"/>
+        <include refid="petStockWhere"/>
+        order by s.last_txn_time desc, s.stock_id desc
+    </select>
+
+    <select id="selectPetStockSummary" parameterType="PetStock" resultType="com.ruoyi.pet.domain.PetStockSummary">
+        select count(1) as totalSku,
+               sum(case when s.safe_qty_min &gt; 0 and s.available_qty &lt; s.safe_qty_min then 1 else 0 end) as shortage,
+               sum(case when s.safe_qty_max &gt; 0 and s.current_qty &gt; s.safe_qty_max then 1 else 0 end) as overflow,
+               coalesce(sum(coalesce(s.current_qty, 0) * coalesce(s.avg_cost, 0)), 0) as stockAmount
+        from pet_stock s
+        left join pet_warehouse w on s.warehouse_id = w.warehouse_id
+        left join pet_product p on s.product_id = p.product_id
+        <include refid="petStockWhere"/>
+    </select>
+
+    <select id="selectPetStockTxnList" parameterType="PetStockTxn" resultMap="PetStockTxnResult">
+        <include refid="selectPetStockTxnVo"/>
+        <where>
+            1 = 1
+            <if test="bizType != null and bizType != ''">
+                and t.biz_type = #{bizType}
+            </if>
+            <if test="bizNo != null and bizNo != ''">
+                and t.biz_no like concat('%', #{bizNo}, '%')
+            </if>
+            <if test="warehouseId != null">
+                and t.warehouse_id = #{warehouseId}
+            </if>
+            <if test="productCode != null and productCode != ''">
+                and p.product_code like concat('%', #{productCode}, '%')
+            </if>
+            <if test="productName != null and productName != ''">
+                and p.product_name like concat('%', #{productName}, '%')
+            </if>
+            <if test="direction != null and direction != ''">
+                and t.direction = #{direction}
+            </if>
+            <if test="params != null and params.beginBusinessTime != null and params.beginBusinessTime != ''">
+                and t.business_time &gt;= #{params.beginBusinessTime}
+            </if>
+            <if test="params != null and params.endBusinessTime != null and params.endBusinessTime != ''">
+                and t.business_time &lt;= #{params.endBusinessTime}
+            </if>
+        </where>
+        order by t.business_time desc, t.txn_id desc
+    </select>
+
+    <insert id="insertPetStock" parameterType="PetStock" useGeneratedKeys="true" keyProperty="stockId">
+        insert into pet_stock (
+            warehouse_id, product_id, current_qty, locked_qty, available_qty, safe_qty_min,
+            safe_qty_max, avg_cost, last_txn_time, remark, create_by, create_time, update_by, update_time
+        ) values (
+            #{warehouseId}, #{productId}, #{currentQty}, #{lockedQty}, #{availableQty}, #{safeQtyMin},
+            #{safeQtyMax}, #{avgCost}, #{lastTxnTime}, #{remark}, #{createBy}, sysdate(), #{updateBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updatePetStock" parameterType="PetStock">
+        update pet_stock
+        <set>
+            current_qty = #{currentQty},
+            locked_qty = #{lockedQty},
+            available_qty = #{availableQty},
+            safe_qty_min = #{safeQtyMin},
+            safe_qty_max = #{safeQtyMax},
+            avg_cost = #{avgCost},
+            last_txn_time = #{lastTxnTime},
+            remark = #{remark},
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where stock_id = #{stockId}
+    </update>
+
+    <insert id="insertPetStockTxn" parameterType="PetStockTxn" useGeneratedKeys="true" keyProperty="txnId">
+        insert into pet_stock_txn (
+            biz_type, biz_id, biz_no, warehouse_id, product_id, direction, change_qty, qty_before, qty_after,
+            unit_cost, amount, business_time, operator_id, operator_name, remark, create_by, create_time
+        ) values (
+            #{bizType}, #{bizId}, #{bizNo}, #{warehouseId}, #{productId}, #{direction}, #{changeQty}, #{qtyBefore},
+            #{qtyAfter}, #{unitCost}, #{amount}, #{businessTime}, #{operatorId}, #{operatorName}, #{remark},
+            #{createBy}, sysdate()
+        )
+    </insert>
+
+</mapper>

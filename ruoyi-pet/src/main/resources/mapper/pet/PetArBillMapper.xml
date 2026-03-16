@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetArBillMapper">
+
+    <resultMap id="PetArBillResult" type="PetArBill">
+        <result property="billId" column="bill_id"/>
+        <result property="billNo" column="bill_no"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="sourceNo" column="source_no"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="billDate" column="bill_date"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="originalAmount" column="original_amount"/>
+        <result property="settledAmount" column="settled_amount"/>
+        <result property="balanceAmount" column="balance_amount"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectPetArBillVo">
+        select bill_id, bill_no, source_type, source_id, source_no, customer_id, customer_name,
+               bill_date, due_date, original_amount, settled_amount, balance_amount, status,
+               remark, create_by, create_time, update_by, update_time
+        from pet_ar_bill
+    </sql>
+
+    <select id="selectPetArBillById" parameterType="Long" resultMap="PetArBillResult">
+        <include refid="selectPetArBillVo"/>
+        where bill_id = #{billId}
+    </select>
+
+    <select id="selectPetArBillList" parameterType="PetArBill" resultMap="PetArBillResult">
+        <include refid="selectPetArBillVo"/>
+        <where>
+            <if test="billNo != null and billNo != ''">
+                and bill_no like concat('%', #{billNo}, '%')
+            </if>
+            <if test="sourceNo != null and sourceNo != ''">
+                and source_no like concat('%', #{sourceNo}, '%')
+            </if>
+            <if test="customerName != null and customerName != ''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="params != null and params.beginBillDate != null and params.beginBillDate != ''">
+                and bill_date &gt;= #{params.beginBillDate}
+            </if>
+            <if test="params != null and params.endBillDate != null and params.endBillDate != ''">
+                and bill_date &lt;= #{params.endBillDate}
+            </if>
+        </where>
+        order by bill_id desc
+    </select>
+
+    <select id="selectPetArBillBySource" resultMap="PetArBillResult">
+        <include refid="selectPetArBillVo"/>
+        where source_type = #{sourceType}
+          and source_id = #{sourceId}
+        limit 1
+    </select>
+
+    <insert id="insertPetArBill" parameterType="PetArBill" useGeneratedKeys="true" keyProperty="billId">
+        insert into pet_ar_bill (
+            bill_no, source_type, source_id, source_no, customer_id, customer_name,
+            bill_date, due_date, original_amount, settled_amount, balance_amount, status,
+            remark, create_by, create_time
+        ) values (
+            #{billNo}, #{sourceType}, #{sourceId}, #{sourceNo}, #{customerId}, #{customerName},
+            #{billDate}, #{dueDate}, #{originalAmount}, #{settledAmount}, #{balanceAmount}, #{status},
+            #{remark}, #{createBy}, sysdate()
+        )
+    </insert>
+
+    <update id="updatePetArBill" parameterType="PetArBill">
+        update pet_ar_bill
+        <set>
+            source_no = #{sourceNo},
+            customer_id = #{customerId},
+            customer_name = #{customerName},
+            bill_date = #{billDate},
+            due_date = #{dueDate},
+            original_amount = #{originalAmount},
+            settled_amount = #{settledAmount},
+            balance_amount = #{balanceAmount},
+            status = #{status},
+            remark = #{remark},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where bill_id = #{billId}
+    </update>
+
+    <delete id="deletePetArBillBySource">
+        delete from pet_ar_bill
+        where source_type = #{sourceType}
+          and source_id = #{sourceId}
+    </delete>
+
+</mapper>
