@@ -1,7 +1,13 @@
 package com.ruoyi.common.utils.ip;
 
+import java.net.Inet6Address;
 import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.net.UnknownHostException;
+import java.util.Enumeration;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import jakarta.servlet.http.HttpServletRequest;
 import com.ruoyi.common.utils.ServletUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -229,6 +235,48 @@ public class IpUtils
     }
 
     /**
+     * 获取当前主机的所有IP地址
+     *
+     * @return IP地址集合
+     */
+    public static Set<String> getHostIps()
+    {
+        Set<String> hostIps = new LinkedHashSet<String>();
+        try
+        {
+            hostIps.add(normalizeHostAddress(InetAddress.getLocalHost()));
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces != null && interfaces.hasMoreElements())
+            {
+                NetworkInterface networkInterface = interfaces.nextElement();
+                if (!networkInterface.isUp())
+                {
+                    continue;
+                }
+                Enumeration<InetAddress> addresses = networkInterface.getInetAddresses();
+                while (addresses.hasMoreElements())
+                {
+                    InetAddress address = addresses.nextElement();
+                    if (address.isLoopbackAddress())
+                    {
+                        continue;
+                    }
+                    hostIps.add(normalizeHostAddress(address));
+                }
+            }
+        }
+        catch (UnknownHostException e)
+        {
+            hostIps.add("127.0.0.1");
+        }
+        catch (SocketException e)
+        {
+            hostIps.add(getHostIp());
+        }
+        return hostIps;
+    }
+
+    /**
      * 获取主机名
      * 
      * @return 本地主机名
@@ -278,6 +326,20 @@ public class IpUtils
     public static boolean isUnknown(String checkString)
     {
         return StringUtils.isBlank(checkString) || "unknown".equalsIgnoreCase(checkString);
+    }
+
+    private static String normalizeHostAddress(InetAddress address)
+    {
+        String hostAddress = address.getHostAddress();
+        if (address instanceof Inet6Address)
+        {
+            int scopeIdIndex = hostAddress.indexOf('%');
+            if (scopeIdIndex > -1)
+            {
+                hostAddress = hostAddress.substring(0, scopeIdIndex);
+            }
+        }
+        return hostAddress;
     }
 
     /**
