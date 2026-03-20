@@ -16,5 +16,23 @@ public interface PetWarehouseMapper
 
     int updatePetWarehouse(PetWarehouse warehouse);
 
+    int countNonZeroStockByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countPendingPurchaseOrderByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countPendingPurchaseReceiptByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countPendingPurchaseReturnByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countPendingSaleOrderByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countPendingSaleOutboundByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countPendingSaleReturnByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countPendingTransferOrderByWarehouseId(@Param("warehouseId") Long warehouseId);
+
+    int countDraftSaleExchangeByWarehouseId(@Param("warehouseId") Long warehouseId);
+
     int deletePetWarehouseByIds(@Param("warehouseIds") Long[] warehouseIds, @Param("updateBy") String updateBy);
 }

@@ -80,7 +80,7 @@ public class PetWarehouseController extends BaseController
         warehouse.setUpdateBy(getUsername());
         return toAjax(warehouseService.updatePetWarehouse(warehouse));
     }
-
+    // 问题101号，仓库可以随便删除
     @PreAuthorize("@ss.hasPermi('pet:warehouse:remove')")
     @Log(title = "仓库档案", businessType = BusinessType.DELETE)
     @DeleteMapping("/{warehouseIds}")
