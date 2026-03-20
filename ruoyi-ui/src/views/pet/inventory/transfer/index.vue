@@ -39,6 +39,7 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
+<!--        问题在此 按钮无效，问题100号：已修复-->
         <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd" v-hasPermi="['pet:transfer:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -652,6 +653,11 @@ export default {
         draft: "info",
         approved: "success"
       }[value] || "info"
+    },
+    //根据value获取label
+    getOptionLabel(options, value) {
+      const match = options.find(item => item.value === value)
+      return match ? match.label : value || "-"
     }
   }
 }
