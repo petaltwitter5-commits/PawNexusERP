@@ -59,6 +59,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by f.follow_date desc, f.follow_id desc
     </select>
 
+    <select id="selectRecentPetCustomerFollowList" resultMap="PetCustomerFollowResult">
+        <include refid="selectPetCustomerFollowVo"/>
+        where f.customer_id = #{customerId}
+        order by f.follow_date desc, f.follow_id desc
+        limit #{limit}
+    </select>
+
     <insert id="insertPetCustomerFollow" parameterType="PetCustomerFollow" useGeneratedKeys="true" keyProperty="followId">
         insert into pet_customer_follow
         <trim prefix="(" suffix=")" suffixOverrides=",">

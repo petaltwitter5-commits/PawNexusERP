@@ -28,6 +28,12 @@ public class PetCustomerFollowServiceImpl implements IPetCustomerFollowService
     }
 
     @Override
+    public List<PetCustomerFollow> selectRecentPetCustomerFollowList(Long customerId, Integer limit)
+    {
+        return customerFollowMapper.selectRecentPetCustomerFollowList(customerId, limit);
+    }
+
+    @Override
     public int insertPetCustomerFollow(PetCustomerFollow customerFollow)
     {
         fillDefaults(customerFollow);

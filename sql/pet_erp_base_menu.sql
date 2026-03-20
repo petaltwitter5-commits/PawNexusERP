@@ -51,6 +51,7 @@ INSERT INTO sys_menu (
 ('客户修改', @customer_menu_id, 3, '', NULL, 1, 0, 'F', '0', '0', 'pet:customer:edit', '#', 'admin', NOW(), ''),
 ('客户删除', @customer_menu_id, 4, '', NULL, 1, 0, 'F', '0', '0', 'pet:customer:remove', '#', 'admin', NOW(), ''),
 ('客户导出', @customer_menu_id, 5, '', NULL, 1, 0, 'F', '0', '0', 'pet:customer:export', '#', 'admin', NOW(), ''),
+('客户详情', @customer_menu_id, 6, '', NULL, 1, 0, 'F', '0', '0', 'pet:customer:detail', '#', 'admin', NOW(), ''),
 ('供应商查询', @supplier_menu_id, 1, '', NULL, 1, 0, 'F', '0', '0', 'pet:supplier:query', '#', 'admin', NOW(), ''),
 ('供应商新增', @supplier_menu_id, 2, '', NULL, 1, 0, 'F', '0', '0', 'pet:supplier:add', '#', 'admin', NOW(), ''),
 ('供应商修改', @supplier_menu_id, 3, '', NULL, 1, 0, 'F', '0', '0', 'pet:supplier:edit', '#', 'admin', NOW(), ''),
