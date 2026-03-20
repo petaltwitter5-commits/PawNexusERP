@@ -7,6 +7,7 @@ import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.xss.Xss;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -136,6 +137,7 @@ public class PetProduct extends BaseEntity
     }
 
     @Size(max = 64, message = "条码不能超过64个字符")
+    @Pattern(regexp = "^\\d*$", message = "\u6761\u7801\u53ea\u80fd\u4e3a\u6570\u5b57")
     public String getBarcode()
     {
         return barcode;

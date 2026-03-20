@@ -102,6 +102,10 @@ public class PetPaymentOrderServiceImpl implements IPetPaymentOrderService
         financeSyncSupport.syncPayableBillByPurchaseOrder(paymentOrder.getSourceId(), updateBy);
         PetApBill apBill = getOpenApBill(paymentOrder.getSourceId());
         BigDecimal settleAmount = normalizeAmount(paymentOrder.getAmount());
+        if (settleAmount.compareTo(BigDecimal.ZERO) <= 0)
+        {
+            throw new ServiceException("付款金额必须大于0");
+        }
         if (settleAmount.compareTo(normalizeAmount(apBill.getBalanceAmount())) > 0)
         {
             throw new ServiceException("付款金额不能大于应付余额");
@@ -164,9 +168,13 @@ public class PetPaymentOrderServiceImpl implements IPetPaymentOrderService
         financeSyncSupport.syncPayableBillByPurchaseOrder(purchaseOrder.getOrderId(), paymentOrder.getUpdateBy());
         PetApBill apBill = getOpenApBill(purchaseOrder.getOrderId());
         BigDecimal balanceAmount = normalizeAmount(apBill.getBalanceAmount());
-        if (paymentOrder.getAmount() == null || normalizeAmount(paymentOrder.getAmount()).compareTo(BigDecimal.ZERO) <= 0)
+        if (paymentOrder.getAmount() == null)
         {
             paymentOrder.setAmount(balanceAmount);
+        }
+        if (normalizeAmount(paymentOrder.getAmount()).compareTo(BigDecimal.ZERO) <= 0)
+        {
+            throw new ServiceException("付款金额必须大于0");
         }
         if (normalizeAmount(paymentOrder.getAmount()).compareTo(balanceAmount) > 0)
         {
