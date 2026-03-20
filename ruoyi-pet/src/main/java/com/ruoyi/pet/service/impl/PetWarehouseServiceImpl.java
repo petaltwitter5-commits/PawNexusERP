@@ -38,6 +38,7 @@ public class PetWarehouseServiceImpl implements IPetWarehouseService
     @Override
     public int insertPetWarehouse(PetWarehouse warehouse)
     {
+        validateNumericFields(warehouse);
         fillDefaults(warehouse);
         return warehouseMapper.insertPetWarehouse(warehouse);
     }
@@ -45,6 +46,7 @@ public class PetWarehouseServiceImpl implements IPetWarehouseService
     @Override
     public int updatePetWarehouse(PetWarehouse warehouse)
     {
+        validateNumericFields(warehouse);
         fillDefaults(warehouse);
         return warehouseMapper.updatePetWarehouse(warehouse);
     }
@@ -112,6 +114,14 @@ public class PetWarehouseServiceImpl implements IPetWarehouseService
         {
             throw new ServiceException("\u4ed3\u5e93" + warehouseLabel
                 + "\u5df2\u88ab\u8349\u7a3f\u6362\u8d27\u5355\u4f7f\u7528\uff0c\u4e0d\u5141\u8bb8\u5220\u9664");
+        }
+    }
+
+    private void validateNumericFields(PetWarehouse warehouse)
+    {
+        if (StringUtils.isNotEmpty(warehouse.getPhone()) && !StringUtils.isNumeric(warehouse.getPhone()))
+        {
+            throw new ServiceException("\u8054\u7cfb\u7535\u8bdd\u53ea\u80fd\u4e3a\u6570\u5b57");
         }
     }
 

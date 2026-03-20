@@ -39,6 +39,7 @@ public class PetCustomerServiceImpl implements IPetCustomerService
     @Override
     public int insertPetCustomer(PetCustomer customer)
     {
+        validateNumericFields(customer);
         fillDefaults(customer);
         return customerMapper.insertPetCustomer(customer);
     }
@@ -46,6 +47,7 @@ public class PetCustomerServiceImpl implements IPetCustomerService
     @Override
     public int updatePetCustomer(PetCustomer customer)
     {
+        validateNumericFields(customer);
         fillDefaults(customer);
         return customerMapper.updatePetCustomer(customer);
     }
@@ -77,6 +79,7 @@ public class PetCustomerServiceImpl implements IPetCustomerService
                     failureMsg.append("<br/>").append(failureNum).append("、客户编码或客户名称为空");
                     continue;
                 }
+                validateNumericFields(customer);
                 PetCustomer exists = customerMapper.checkCustomerCodeUnique(customer.getCustomerCode());
                 if (StringUtils.isNull(exists))
                 {
@@ -114,6 +117,14 @@ public class PetCustomerServiceImpl implements IPetCustomerService
         }
         successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，详情如下：");
         return successMsg.toString();
+    }
+
+    private void validateNumericFields(PetCustomer customer)
+    {
+        if (StringUtils.isNotEmpty(customer.getContactPhone()) && !StringUtils.isNumeric(customer.getContactPhone()))
+        {
+            throw new ServiceException("\u8054\u7cfb\u7535\u8bdd\u53ea\u80fd\u4e3a\u6570\u5b57");
+        }
     }
 
     private void fillDefaults(PetCustomer customer)

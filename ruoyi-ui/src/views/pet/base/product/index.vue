@@ -274,6 +274,11 @@ export default {
       })
     },
     submitForm() {
+      const barcode = this.form.barcode === undefined || this.form.barcode === null ? "" : String(this.form.barcode)
+      if (!/^\d*$/.test(barcode)) {
+        this.$modal.msgError("\u6761\u7801\u53ea\u80fd\u8f93\u5165\u6570\u5b57")
+        return
+      }
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.productId !== undefined) {

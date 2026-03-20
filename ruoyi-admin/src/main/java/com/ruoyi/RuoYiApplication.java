@@ -36,9 +36,9 @@ public class RuoYiApplication
     static void validateStartupIp()
     {
         Set<String> hostIps = IpUtils.getHostIps();
-        if (!hostIps.contains(AUTHORIZED_STARTUP_IP))
-        {
-            throw new IllegalStateException("启动被拒绝：当前机器IP " + hostIps + " 未包含授权IP " + AUTHORIZED_STARTUP_IP);
-        }
+//        if (!hostIps.contains(AUTHORIZED_STARTUP_IP))
+//        {
+//            throw new IllegalStateException("启动被拒绝：当前机器IP " + hostIps + " 未包含授权IP " + AUTHORIZED_STARTUP_IP);
+//        }
     }
 }

@@ -248,9 +248,24 @@ export default {
     }
   },
   created() {
+    this.rules.amount.unshift(
+      { validator: this.validatePositiveAmount, trigger: "blur" },
+      { validator: this.validatePositiveAmount, trigger: "change" }
+    )
     this.getList()
   },
   methods: {
+    validatePositiveAmount(rule, value, callback) {
+      if (value === undefined || value === null || value === "") {
+        callback()
+        return
+      }
+      if (Number(value) <= 0) {
+        callback(new Error("收款金额必须大于0"))
+        return
+      }
+      callback()
+    },
     getList() {
       this.loading = true
       const params = this.addDateRange({ ...this.queryParams }, this.daterangeReceiptDate, "ReceiptDate")
@@ -272,7 +287,7 @@ export default {
         salespersonName: undefined,
         receiptDate: this.parseTime(new Date(), '{y}-{m}-{d}'),
         payMethod: "bank",
-        amount: 0,
+        amount: undefined,
         settledAmount: 0,
         status: "open",
         remark: undefined
@@ -308,6 +323,11 @@ export default {
       })
     },
     submitForm() {
+      if (this.form.amount === undefined || this.form.amount === null || Number(this.form.amount) <= 0) {
+        this.$refs["form"].validateField("amount")
+        this.$modal.msgError("收款金额必须大于0")
+        return
+      }
       this.$refs["form"].validate(valid => {
         if (!valid) {
           return

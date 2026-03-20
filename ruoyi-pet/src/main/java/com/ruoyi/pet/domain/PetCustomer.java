@@ -7,6 +7,7 @@ import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.xss.Xss;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -117,6 +118,7 @@ public class PetCustomer extends BaseEntity
     }
 
     @Size(max = 32, message = "联系电话不能超过32个字符")
+    @Pattern(regexp = "^\\d*$", message = "\u8054\u7cfb\u7535\u8bdd\u53ea\u80fd\u4e3a\u6570\u5b57")
     public String getContactPhone()
     {
         return contactPhone;
