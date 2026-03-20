@@ -107,6 +107,81 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where warehouse_id = #{warehouseId}
     </update>
 
+    <select id="countNonZeroStockByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_stock
+        where warehouse_id = #{warehouseId}
+          and (coalesce(current_qty, 0) &lt;&gt; 0
+            or coalesce(locked_qty, 0) &lt;&gt; 0
+            or coalesce(available_qty, 0) &lt;&gt; 0)
+    </select>
+
+    <select id="countPendingPurchaseOrderByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_purchase_order
+        where warehouse_id = #{warehouseId}
+          and del_flag = '0'
+          and coalesce(status, 'draft') &lt;&gt; 'rejected'
+          and coalesce(receipt_status, 'pending') &lt;&gt; 'completed'
+    </select>
+
+    <select id="countPendingPurchaseReceiptByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_purchase_receipt
+        where warehouse_id = #{warehouseId}
+          and del_flag = '0'
+          and coalesce(status, 'draft') &lt;&gt; 'completed'
+    </select>
+
+    <select id="countPendingPurchaseReturnByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_purchase_return
+        where warehouse_id = #{warehouseId}
+          and del_flag = '0'
+          and coalesce(status, 'draft') &lt;&gt; 'completed'
+    </select>
+
+    <select id="countPendingSaleOrderByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_sale_order
+        where warehouse_id = #{warehouseId}
+          and del_flag = '0'
+          and coalesce(status, 'draft') &lt;&gt; 'rejected'
+          and coalesce(outbound_status, 'pending') &lt;&gt; 'completed'
+    </select>
+
+    <select id="countPendingSaleOutboundByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_sale_outbound
+        where warehouse_id = #{warehouseId}
+          and del_flag = '0'
+          and coalesce(status, 'draft') &lt;&gt; 'completed'
+    </select>
+
+    <select id="countPendingSaleReturnByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_sale_return
+        where warehouse_id = #{warehouseId}
+          and del_flag = '0'
+          and coalesce(status, 'draft') &lt;&gt; 'completed'
+    </select>
+
+    <select id="countPendingTransferOrderByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_transfer_order
+        where (out_warehouse_id = #{warehouseId} or in_warehouse_id = #{warehouseId})
+          and del_flag = '0'
+          and coalesce(status, 'draft') &lt;&gt; 'completed'
+    </select>
+
+    <select id="countDraftSaleExchangeByWarehouseId" parameterType="Long" resultType="int">
+        select count(1)
+        from pet_sale_exchange
+        where warehouse_id = #{warehouseId}
+          and del_flag = '0'
+          and coalesce(status, 'draft') = 'draft'
+    </select>
+
     <update id="deletePetWarehouseByIds">
         update pet_warehouse
         set del_flag = '2',
