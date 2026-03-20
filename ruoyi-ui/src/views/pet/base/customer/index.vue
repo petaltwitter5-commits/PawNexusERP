@@ -2,37 +2,21 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="客户编码" prop="customerCode">
-        <el-input
-          v-model="queryParams.customerCode"
-          placeholder="请输入客户编码"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.customerCode" placeholder="请输入客户编码" clearable
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="客户名称" prop="customerName">
-        <el-input
-          v-model="queryParams.customerName"
-          placeholder="请输入客户名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.customerName" placeholder="请输入客户名称" clearable
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="联系电话" prop="contactPhone">
-        <el-input
-          v-model="queryParams.contactPhone"
-          placeholder="请输入联系电话"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.contactPhone" placeholder="请输入联系电话" clearable
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="客户状态" clearable>
-          <el-option
-            v-for="dict in dict.type.sys_normal_disable"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
+          <el-option v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :label="dict.label"
+            :value="dict.value" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -43,56 +27,24 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['pet:customer:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
+          v-hasPermi="['pet:customer:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['pet:customer:edit']"
-        >修改</el-button>
+        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate"
+          v-hasPermi="['pet:customer:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['pet:customer:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['pet:customer:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['pet:customer:export']"
-        >导出</el-button>
+        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
+          v-hasPermi="['pet:customer:export']">导出</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="el-icon-upload2"
-          size="mini"
-          @click="handleImport"
-          v-hasPermi="['pet:customer:import']"
-        >导入</el-button>
+        <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="handleImport"
+          v-hasPermi="['pet:customer:import']">导入</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -117,50 +69,27 @@
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="310">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="380">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-tickets"
-            @click="handleHistoryOrder(scope.row)"
-            v-hasPermi="['pet:saleOrder:list']"
-          >历史订单</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-notebook-1"
-            @click="handleFollow(scope.row)"
-            v-hasPermi="['pet:customerFollow:list']"
-          >跟进</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['pet:customer:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['pet:customer:remove']"
-          >删除</el-button>
+          <el-button size="mini" type="text" icon="el-icon-info" @click="handleShowDetail(scope.row)"
+            v-hasPermi="['pet:customer:detail']">详情</el-button>
+          <el-button size="mini" type="text" icon="el-icon-tickets" @click="handleHistoryOrder(scope.row)"
+            v-hasPermi="['pet:saleOrder:list']">历史订单</el-button>
+          <el-button size="mini" type="text" icon="el-icon-notebook-1" @click="handleFollow(scope.row)"
+            v-hasPermi="['pet:customerFollow:list']">跟进</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['pet:customer:edit']">修改</el-button>
+          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['pet:customer:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <el-dialog :title="title" :visible.sync="open" width="760px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="92px">
@@ -178,12 +107,8 @@
           <el-col :span="12">
             <el-form-item label="客户类型" prop="customerType">
               <el-select v-model="form.customerType" placeholder="请选择客户类型" style="width: 100%">
-                <el-option
-                  v-for="item in customerTypeOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
+                <el-option v-for="item in customerTypeOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -224,17 +149,16 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="信用额度" prop="creditLimit">
-              <el-input-number v-model="form.creditLimit" :precision="2" :min="0" :step="100" controls-position="right" style="width: 100%" />
+              <el-input-number v-model="form.creditLimit" :precision="2" :min="0" :step="100" controls-position="right"
+                style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="状态" prop="status">
               <el-radio-group v-model="form.status">
-                <el-radio
-                  v-for="dict in dict.type.sys_normal_disable"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{ dict.label }}</el-radio>
+                <el-radio v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :label="dict.value">{{
+                  dict.label
+                }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -265,34 +189,124 @@
         <el-table-column label="应收金额" align="center" prop="receivableAmount" width="120" />
         <el-table-column label="单据状态" align="center" prop="status" width="110">
           <template slot-scope="scope">
-            <el-tag size="mini" :type="saleStatusTagType(scope.row.status)">{{ getSaleStatusLabel(scope.row.status) }}</el-tag>
+            <el-tag size="mini" :type="saleStatusTagType(scope.row.status)">{{ getSaleStatusLabel(scope.row.status)
+            }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="审批状态" align="center" prop="approvalStatus" width="110">
           <template slot-scope="scope">
-            <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{ getApprovalStatusLabel(scope.row.approvalStatus) }}</el-tag>
+            <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{
+              getApprovalStatusLabel(scope.row.approvalStatus) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="出库状态" align="center" prop="outboundStatus" width="110">
           <template slot-scope="scope">
-            <el-tag size="mini" :type="outboundTagType(scope.row.outboundStatus)">{{ getOutboundStatusLabel(scope.row.outboundStatus) }}</el-tag>
+            <el-tag size="mini" :type="outboundTagType(scope.row.outboundStatus)">{{
+              getOutboundStatusLabel(scope.row.outboundStatus) }}</el-tag>
           </template>
         </el-table-column>
       </el-table>
-      <pagination
-        v-show="historyTotal > 0"
-        :total="historyTotal"
-        :page.sync="historyQueryParams.pageNum"
-        :limit.sync="historyQueryParams.pageSize"
-        @pagination="getHistoryOrderList"
-      />
+      <pagination v-show="historyTotal > 0" :total="historyTotal" :page.sync="historyQueryParams.pageNum"
+        :limit.sync="historyQueryParams.pageSize" @pagination="getHistoryOrderList" />
       <div slot="footer" class="dialog-footer">
         <el-button @click="historyOpen = false">关 闭</el-button>
       </div>
     </el-dialog>
 
+    <el-dialog :title="detailTitle" :visible.sync="detailOpen" width="900px" append-to-body>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-card class="box-card">
+            <div slot="header" class="clearfix">
+              <span style="font-weight: bold">基本信息</span>
+            </div>
+            <el-row :gutter="20">
+              <el-col :span="6">
+                <p><strong>客户编码：</strong>{{ detailData.customerCode }}</p>
+              </el-col>
+              <el-col :span="6">
+                <p><strong>客户名称：</strong>{{ detailData.customerName }}</p>
+              </el-col>
+              <el-col :span="6">
+                <p><strong>客户类型：</strong>{{ getOptionLabel(customerTypeOptions, detailData.customerType) }}</p>
+              </el-col>
+              <el-col :span="6">
+                <p><strong>状态：</strong>{{ getOptionLabel(dict.type.sys_normal_disable, detailData.status) }}</p>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="6">
+                <p><strong>联系人：</strong>{{ detailData.contactName }}</p>
+              </el-col>
+              <el-col :span="6">
+                <p><strong>联系电话：</strong>{{ detailData.contactPhone }}</p>
+              </el-col>
+              <el-col :span="6">
+                <p><strong>业务员：</strong>{{ detailData.salespersonName }}</p>
+              </el-col>
+              <el-col :span="6">
+                <p><strong>信用额度：</strong>{{ detailData.creditLimit }}</p>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <p><strong>地址：</strong>{{ detailData.province }} {{ detailData.city }} {{ detailData.district }} {{
+                  detailData.address }}</p>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20" v-if="detailData.remark">
+              <el-col :span="24">
+                <p><strong>备注：</strong>{{ detailData.remark }}</p>
+              </el-col>
+            </el-row>
+          </el-card>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="20" style="margin-top: 20px">
+        <el-col :span="24">
+          <el-card class="box-card">
+            <div slot="header" class="clearfix">
+              <span style="font-weight: bold">跟进记录</span>
+            </div>
+            <el-table v-loading="detailFollowLoading" :data="detailFollowList" style="width: 100%">
+              <el-table-column label="跟进内容" align="center" prop="content" show-overflow-tooltip>
+                <template slot-scope="scope">
+                  <span>{{ scope.row.content }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="跟进方式" align="center" prop="followType" width="120">
+                <template slot-scope="scope">
+                  <span>{{ getFollowTypeLabel(scope.row.followType) }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="跟进日期" align="center" prop="followDate" width="150">
+                <template slot-scope="scope">
+                  <span>{{ parseTime(scope.row.followDate, '{y}-{m}-{d}') }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="下次跟进" align="center" prop="nextFollowTime" width="150">
+                <template slot-scope="scope">
+                  <span>{{ scope.row.nextFollowTime ? parseTime(scope.row.nextFollowTime, '{y}-{m}-{d}') : '-' }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="跟进人员" align="center" prop="ownerName" width="120" />
+            </el-table>
+            <div v-if="detailFollowList.length === 0" style="text-align: center; color: #999; padding: 20px">暂无跟进记录
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="detailOpen = false">关 闭</el-button>
+      </div>
+    </el-dialog>
+
     <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
-      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers" :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading" :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
+      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
         <i class="el-icon-upload"></i>
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <div class="el-upload__tip text-center" slot="tip">
@@ -300,7 +314,8 @@
             <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的客户数据
           </div>
           <span>仅允许导入xls、xlsx格式文件。</span>
-          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">下载模板</el-link>
+          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+            @click="importTemplate">下载模板</el-link>
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
@@ -312,7 +327,7 @@
 </template>
 
 <script>
-import { listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer } from "@/api/pet/customer"
+import { listCustomer, getCustomer, getCustomerDetail, delCustomer, addCustomer, updateCustomer } from "@/api/pet/customer"
 import { listSaleOrder } from "@/api/pet/saleOrder"
 import { getToken } from "@/utils/auth"
 
@@ -330,6 +345,11 @@ export default {
       customerList: [],
       title: "",
       open: false,
+      detailTitle: "",
+      detailOpen: false,
+      detailData: {},
+      detailFollowList: [],
+      detailFollowLoading: false,
       historyTitle: "",
       historyOpen: false,
       historyLoading: false,
@@ -370,6 +390,12 @@ export default {
         { label: "部分出库", value: "partial" },
         { label: "已完成", value: "completed" }
       ],
+      followTypeOptions: [
+        { label: "电话", value: "PHONE" },
+        { label: "微信", value: "WECHAT" },
+        { label: "拜访", value: "VISIT" },
+        { label: "其他", value: "OTHER" }
+      ],
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -388,6 +414,9 @@ export default {
         ],
         customerType: [
           { required: true, message: "客户类型不能为空", trigger: "change" }
+        ],
+        contactPhone: [
+          { pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号码", trigger: "blur" }
         ]
       }
     }
@@ -407,6 +436,10 @@ export default {
     getOptionLabel(options, value) {
       const match = options.find(item => item.value === value)
       return match ? match.label : value
+    },
+    getFollowTypeLabel(value) {
+      const found = this.followTypeOptions.find(item => item.value === value)
+      return found ? found.label : value || "-"
     },
     cancel() {
       this.open = false
@@ -483,12 +516,12 @@ export default {
     },
     handleDelete(row) {
       const customerIds = row.customerId || this.ids
-      this.$modal.confirm('是否确认删除客户编号为"' + customerIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除客户编号为"' + customerIds + '"的数据项？').then(function () {
         return delCustomer(customerIds)
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
+      }).catch(() => { })
     },
     handleFollow(row) {
       this.$router.push({
@@ -497,7 +530,7 @@ export default {
           customerId: row.customerId,
           customerName: row.customerName
         }
-      }).catch(() => {})
+      }).catch(() => { })
     },
     handleHistoryOrder(row) {
       this.historyTitle = `客户历史订单 - ${row.customerName}`
@@ -505,6 +538,20 @@ export default {
       this.historyQueryParams.pageNum = 1
       this.historyOpen = true
       this.getHistoryOrderList()
+    },
+    handleShowDetail(row) {
+      this.detailTitle = `客户详情 - ${row.customerName}`
+      this.detailData = {}
+      this.detailFollowList = []
+      this.detailFollowLoading = true
+      this.detailOpen = true
+      getCustomerDetail(row.customerId).then(response => {
+        const data = response.data || {}
+        this.detailData = data.customer || {}
+        this.detailFollowList = data.followList || []
+      }).finally(() => {
+        this.detailFollowLoading = false
+      })
     },
     handleImport() {
       this.upload.title = "客户导入"

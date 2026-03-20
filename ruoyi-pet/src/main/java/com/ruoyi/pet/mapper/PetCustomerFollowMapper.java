@@ -10,6 +10,8 @@ public interface PetCustomerFollowMapper
 
     List<PetCustomerFollow> selectPetCustomerFollowList(PetCustomerFollow customerFollow);
 
+    List<PetCustomerFollow> selectRecentPetCustomerFollowList(@Param("customerId") Long customerId, @Param("limit") Integer limit);
+
     int insertPetCustomerFollow(PetCustomerFollow customerFollow);
 
     int updatePetCustomerFollow(PetCustomerFollow customerFollow);

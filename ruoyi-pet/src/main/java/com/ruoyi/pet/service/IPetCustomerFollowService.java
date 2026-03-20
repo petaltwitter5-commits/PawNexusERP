@@ -9,6 +9,8 @@ public interface IPetCustomerFollowService
 
     List<PetCustomerFollow> selectPetCustomerFollowList(PetCustomerFollow customerFollow);
 
+    List<PetCustomerFollow> selectRecentPetCustomerFollowList(Long customerId, Integer limit);
+
     int insertPetCustomerFollow(PetCustomerFollow customerFollow);
 
     int updatePetCustomerFollow(PetCustomerFollow customerFollow);
