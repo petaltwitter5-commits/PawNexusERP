@@ -414,9 +414,6 @@ export default {
         ],
         customerType: [
           { required: true, message: "客户类型不能为空", trigger: "change" }
-        ],
-        contactPhone: [
-          { pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号码", trigger: "blur" }
         ]
       }
     }
