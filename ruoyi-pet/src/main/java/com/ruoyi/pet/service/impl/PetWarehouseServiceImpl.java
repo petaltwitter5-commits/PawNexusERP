@@ -121,7 +121,7 @@ public class PetWarehouseServiceImpl implements IPetWarehouseService
     {
         if (StringUtils.isNotEmpty(warehouse.getPhone()) && !StringUtils.isNumeric(warehouse.getPhone()))
         {
-            throw new ServiceException("\u8054\u7cfb\u7535\u8bdd\u53ea\u80fd\u4e3a\u6570\u5b57");
+            throw new ServiceException("联系电话只能为数字");
         }
     }
 

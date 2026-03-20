@@ -1,6 +1,8 @@
 package com.ruoyi.web.controller.pet;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,6 +23,8 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.pet.domain.PetCustomer;
+import com.ruoyi.pet.domain.PetCustomerFollow;
+import com.ruoyi.pet.service.IPetCustomerFollowService;
 import com.ruoyi.pet.service.IPetCustomerService;
 
 @RestController
@@ -29,6 +33,9 @@ public class PetCustomerController extends BaseController
 {
     @Autowired
     private IPetCustomerService customerService;
+
+    @Autowired
+    private IPetCustomerFollowService customerFollowService;
 
     @PreAuthorize("@ss.hasPermi('pet:customer:list')")
     @GetMapping("/list")
@@ -74,6 +81,23 @@ public class PetCustomerController extends BaseController
     public AjaxResult getInfo(@PathVariable Long customerId)
     {
         return success(customerService.selectPetCustomerById(customerId));
+    }
+
+    @PreAuthorize("@ss.hasPermi('pet:customer:detail')")
+    @GetMapping("/detail/{customerId}")
+    public AjaxResult detail(@PathVariable Long customerId)
+    {
+        PetCustomer customer = customerService.selectPetCustomerById(customerId);
+        if (customer == null)
+        {
+            return error("客户不存在");
+        }
+
+        List<PetCustomerFollow> followList = customerFollowService.selectRecentPetCustomerFollowList(customerId, 100);
+        Map<String, Object> detail = new HashMap<>(2);
+        detail.put("customer", customer);
+        detail.put("followList", followList);
+        return success(detail);
     }
 
     @PreAuthorize("@ss.hasPermi('pet:customer:add')")
