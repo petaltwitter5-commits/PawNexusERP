@@ -3,9 +3,11 @@ package com.ruoyi.pet.service.impl;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pet.domain.PetWarehouse;
+import com.ruoyi.pet.mapper.PetStockMapper;
 import com.ruoyi.pet.mapper.PetWarehouseMapper;
 import com.ruoyi.pet.service.IPetWarehouseService;
 
@@ -14,6 +16,9 @@ public class PetWarehouseServiceImpl implements IPetWarehouseService
 {
     @Autowired
     private PetWarehouseMapper warehouseMapper;
+
+    @Autowired
+    private PetStockMapper stockMapper;
 
     @Override
     public PetWarehouse selectPetWarehouseById(Long warehouseId)
@@ -52,13 +57,16 @@ public class PetWarehouseServiceImpl implements IPetWarehouseService
     }
 
     @Override
+    @Transactional
     public int deletePetWarehouseByIds(Long[] warehouseIds, String updateBy)
     {
         for (Long warehouseId : warehouseIds)
         {
             validateWarehouseBeforeDelete(warehouseId);
         }
-        return warehouseMapper.deletePetWarehouseByIds(warehouseIds, updateBy);
+        int rows = warehouseMapper.deletePetWarehouseByIds(warehouseIds, updateBy);
+        stockMapper.deletePetStockByWarehouseIds(warehouseIds);
+        return rows;
     }
 
     private void validateWarehouseBeforeDelete(Long warehouseId)

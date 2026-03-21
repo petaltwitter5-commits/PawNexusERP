@@ -312,7 +312,7 @@ export default {
       })
       const existingWarehouseIds = new Set(configs.map(item => item.warehouseId))
       ;(stockConfigs || []).forEach(item => {
-        if (!item || existingWarehouseIds.has(item.warehouseId)) {
+        if (!item || existingWarehouseIds.has(item.warehouseId) || !item.warehouseName) {
           return
         }
         configs.push({
