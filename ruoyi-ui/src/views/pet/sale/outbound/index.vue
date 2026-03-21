@@ -50,7 +50,6 @@
 
     <el-table v-loading="loading" :data="saleOutboundList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="出库单ID" align="center" prop="outboundId" width="100" />
       <el-table-column label="出库单号" align="center" prop="outboundNo" width="180" />
       <el-table-column label="销售单号" align="center" prop="saleOrderNo" width="180" />
       <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
@@ -69,12 +68,12 @@
       </el-table-column>
       <el-table-column label="完成时间" align="center" prop="finishTime" width="180">
         <template slot-scope="scope">
-          <span>{{ scope.row.finishTime ? parseTime(scope.row.finishTime) : '-' }}</span>
+          <span>{{ scope.row.finishTime ? parseTime(scope.row.finishTime, '{y}-{m}-{d}') : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createTime, ) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="300">
@@ -96,7 +95,7 @@
     />
 
     <el-dialog :title="title" :visible.sync="open" width="1320px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="92px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="16">
           <el-col :span="8">
             <el-form-item label="出库单号" prop="outboundNo">
