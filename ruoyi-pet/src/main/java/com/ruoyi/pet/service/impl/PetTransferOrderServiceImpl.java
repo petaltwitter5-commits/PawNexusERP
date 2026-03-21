@@ -252,6 +252,7 @@ public class PetTransferOrderServiceImpl implements IPetTransferOrderService
             PetProduct product = getRequiredActiveProduct(item.getProductId());
             PetStock outStock = stockMapper.selectPetStock(transferOrder.getOutWarehouseId(), item.getProductId());
             BigDecimal qty = normalizeQty(item.getQty());
+            validateTransferStock(product, outStock, qty);
             BigDecimal unitPrice = resolveTransferUnitPrice(outStock, product);
             item.setLineNo(lineNo++);
             item.setProductCode(product.getProductCode());
@@ -266,6 +267,19 @@ public class PetTransferOrderServiceImpl implements IPetTransferOrderService
         }
         transferOrder.setTotalQty(totalQty.setScale(3, RoundingMode.HALF_UP));
         transferOrder.setTotalAmount(totalAmount.setScale(2, RoundingMode.HALF_UP));
+    }
+
+    private void validateTransferStock(PetProduct product, PetStock outStock, BigDecimal qty)
+    {
+        BigDecimal availableQty = outStock == null ? BigDecimal.ZERO.setScale(3, RoundingMode.HALF_UP)
+            : normalizeQty(outStock.getAvailableQty());
+        if (availableQty.compareTo(qty) < 0)
+        {
+            String productLabel = StringUtils.isNotEmpty(product.getProductName()) ? product.getProductName()
+                : product.getProductCode();
+            throw new ServiceException(String.format("商品[%s]可用库存不足，当前可用库存%s，不能调拨%s",
+                productLabel, availableQty.toPlainString(), qty.toPlainString()));
+        }
     }
 
     private void refreshTransferHeader(PetTransferOrder transferOrder)

@@ -8,9 +8,9 @@
         </div>
         <span class="block__desc">支持一键新建销售订单、采购订单、出入库单，提高操作效率</span>
       </div>
-      <div class="quick-grid">
+      <div v-if="availableLaunchActions.length" class="quick-grid">
         <button
-          v-for="item in launchActions"
+          v-for="item in availableLaunchActions"
           :key="item.key"
           type="button"
           class="quick-card"
@@ -24,6 +24,7 @@
           <em>一键发起</em>
         </button>
       </div>
+      <div v-else class="block-empty">当前账号暂无可快捷发起的业务</div>
     </section>
 
     <section class="block block-todo">
@@ -40,7 +41,7 @@
         <el-button type="primary" size="mini" icon="el-icon-refresh" @click="loadDashboard">刷新</el-button>
       </div>
 
-      <div class="todo-grid">
+      <div v-if="todoGroups.length" class="todo-grid">
         <article v-for="group in todoGroups" :key="group.key" class="todo-card">
           <div class="todo-card__head">
             <div>
@@ -71,6 +72,7 @@
           <el-button type="text" @click="jumpGroup(group)">查看全部并处理</el-button>
         </article>
       </div>
+      <div v-else class="block-empty">当前账号暂无可查看的待办</div>
     </section>
 
     <section class="block block-metric">
@@ -177,6 +179,7 @@ export default {
       launchActions: [
         {
           key: "saleOrder",
+          permission: "pet:saleOrder:add",
           title: "新建销售订单",
           desc: "直接进入销售订单并打开新增",
           icon: "el-icon-s-order",
@@ -185,6 +188,7 @@ export default {
         },
         {
           key: "purchaseOrder",
+          permission: "pet:purchaseOrder:add",
           title: "新建采购订单",
           desc: "快速发起采购补货单",
           icon: "el-icon-s-shop",
@@ -193,6 +197,7 @@ export default {
         },
         {
           key: "inbound",
+          permission: "pet:purchaseReceipt:add",
           title: "新建入库单",
           desc: "快速进入采购入库处理",
           icon: "el-icon-download",
@@ -201,6 +206,7 @@ export default {
         },
         {
           key: "outbound",
+          permission: "pet:saleOutbound:add",
           title: "新建出库单",
           desc: "快速进入销售出库处理",
           icon: "el-icon-upload2",
@@ -211,6 +217,9 @@ export default {
     }
   },
   computed: {
+    availableLaunchActions() {
+      return this.launchActions.filter(item => this.hasPermission(item.permission))
+    },
     dailySalesTargetRate() {
       return this.calculateRate(this.metrics.todayApprovedReceivable, this.metrics.salesDailyTarget)
     },
@@ -224,6 +233,7 @@ export default {
       return [
         {
           key: "saleApproval",
+          permission: "pet:saleOrder:list",
           title: "销售订单待审核",
           desc: "销售主管审批入口",
           count: this.pendingBuckets.saleApproval.length,
@@ -233,6 +243,7 @@ export default {
         },
         {
           key: "purchaseApproval",
+          permission: "pet:purchaseOrder:list",
           title: "采购订单待审核",
           desc: "采购主管审批入口",
           count: this.pendingBuckets.purchaseApproval.length,
@@ -242,6 +253,7 @@ export default {
         },
         {
           key: "inboundProcess",
+          permission: "pet:purchaseReceipt:list",
           title: "采购入库待执行",
           desc: "仓配入库入口",
           count: this.pendingBuckets.inboundProcess.length,
@@ -251,6 +263,7 @@ export default {
         },
         {
           key: "outboundProcess",
+          permission: "pet:saleOutbound:list",
           title: "销售出库待执行",
           desc: "仓配出库入口",
           count: this.pendingBuckets.outboundProcess.length,
@@ -260,15 +273,17 @@ export default {
         },
         {
           key: "returnApproval",
+          visible: this.hasAnyPermission(["pet:saleReturn:list", "pet:purchaseReturn:list"]),
           title: "退货单待审核",
           desc: "销售退货 + 采购退货",
           count: this.pendingBuckets.returnApproval.length,
-          path: "/pet/sale/return",
+          path: this.hasPermission("pet:saleReturn:list") ? "/pet/sale/return" : "/pet/purchase/return",
           query: { approvalStatus: "draft" },
           items: this.pendingBuckets.returnApproval.slice(0, 5)
         },
         {
           key: "transferApproval",
+          permission: "pet:transfer:list",
           title: "调拨单待审核",
           desc: "库存调拨审批入口",
           count: this.pendingBuckets.transferApproval.length,
@@ -276,7 +291,7 @@ export default {
           query: { approvalStatus: "draft" },
           items: this.pendingBuckets.transferApproval.slice(0, 5)
         }
-      ]
+      ].filter(group => group.visible !== false && (!group.permission || this.hasPermission(group.permission)))
     },
     todoTotal() {
       return this.todoGroups.reduce((sum, group) => sum + group.count, 0)
@@ -289,13 +304,13 @@ export default {
     loadDashboard() {
       this.loading = true
       Promise.all([
-        listSaleOrder({ pageNum: 1, pageSize: 500 }).catch(() => emptyPageResult()),
-        listPurchaseOrder({ pageNum: 1, pageSize: 500 }).catch(() => emptyPageResult()),
-        listPurchaseReceipt({ pageNum: 1, pageSize: 500 }).catch(() => emptyPageResult()),
-        listSaleOutbound({ pageNum: 1, pageSize: 500 }).catch(() => emptyPageResult()),
-        listSaleReturn({ pageNum: 1, pageSize: 500 }).catch(() => emptyPageResult()),
-        listPurchaseReturn({ pageNum: 1, pageSize: 500 }).catch(() => emptyPageResult()),
-        listTransfer({ pageNum: 1, pageSize: 500 }).catch(() => emptyPageResult()),
+        this.requestIfPermitted("pet:saleOrder:list", () => listSaleOrder({ pageNum: 1, pageSize: 500 }), emptyPageResult),
+        this.requestIfPermitted("pet:purchaseOrder:list", () => listPurchaseOrder({ pageNum: 1, pageSize: 500 }), emptyPageResult),
+        this.requestIfPermitted("pet:purchaseReceipt:list", () => listPurchaseReceipt({ pageNum: 1, pageSize: 500 }), emptyPageResult),
+        this.requestIfPermitted("pet:saleOutbound:list", () => listSaleOutbound({ pageNum: 1, pageSize: 500 }), emptyPageResult),
+        this.requestIfPermitted("pet:saleReturn:list", () => listSaleReturn({ pageNum: 1, pageSize: 500 }), emptyPageResult),
+        this.requestIfPermitted("pet:purchaseReturn:list", () => listPurchaseReturn({ pageNum: 1, pageSize: 500 }), emptyPageResult),
+        this.requestIfPermitted("pet:transfer:list", () => listTransfer({ pageNum: 1, pageSize: 500 }), emptyPageResult),
         getConfigKey("pet.dashboard.salesDailyTarget").catch(() => ({ msg: "" })),
         getConfigKey("pet.dashboard.salesMonthlyTarget").catch(() => ({ msg: "" }))
       ]).then(([
@@ -325,6 +340,18 @@ export default {
       }).finally(() => {
         this.loading = false
       })
+    },
+    hasPermission(permission) {
+      return this.$auth.hasPermi(permission)
+    },
+    hasAnyPermission(permissions) {
+      return permissions.some(permission => this.hasPermission(permission))
+    },
+    requestIfPermitted(permission, request, fallbackFactory) {
+      if (!this.hasPermission(permission)) {
+        return Promise.resolve(fallbackFactory())
+      }
+      return request().catch(() => fallbackFactory())
     },
     buildPendingBuckets(orderRows, purchaseOrderRows, purchaseReceiptRows, saleOutboundRows, saleReturnRows, purchaseReturnRows, transferRows) {
       const sortByDateDesc = (a, b) => this.parseDateValue(b.bizDate) - this.parseDateValue(a.bizDate)
@@ -786,6 +813,12 @@ export default {
 .target-panel__stat strong {
   font-size: 16px;
   color: #1f3d31;
+}
+
+.block-empty {
+  padding: 18px 0;
+  font-size: 13px;
+  color: #8c9792;
 }
 
 @media (max-width: 1200px) {

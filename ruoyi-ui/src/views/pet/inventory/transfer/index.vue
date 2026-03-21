@@ -254,7 +254,7 @@ import { listTransfer, getTransfer, delTransfer, addTransfer, updateTransfer, ap
 import { listWarehouse } from "@/api/pet/warehouse"
 import { listProduct } from "@/api/pet/product"
 import { listStock } from "@/api/pet/stock"
-import { getPositiveQuantityError, hasNonNegativeNumber, hasPositiveNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
+import { getPositiveQuantityError, hasNonNegativeNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetInventoryTransfer",
@@ -577,6 +577,12 @@ export default {
         const qtyError = getPositiveQuantityError(item.qty, `第${rowNo}行调拨数量`)
         if (qtyError) {
           this.$modal.msgError(qtyError)
+          return false
+        }
+        const availableQty = normalizeFixedNumber(item.availableQty, 3)
+        const transferQty = normalizeFixedNumber(item.qty, 3)
+        if (this.form.outWarehouseId && transferQty > availableQty) {
+          this.$modal.msgError(`第${rowNo}行商品可用库存不足，当前可用库存为 ${availableQty.toFixed(3)}`)
           return false
         }
         if (!hasNonNegativeNumber(item.unitPrice)) {
