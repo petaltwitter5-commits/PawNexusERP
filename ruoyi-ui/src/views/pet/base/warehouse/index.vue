@@ -249,6 +249,11 @@ export default {
       })
     },
     submitForm() {
+      const phone = this.form.phone === undefined || this.form.phone === null ? "" : String(this.form.phone)
+      if (!/^\d*$/.test(phone)) {
+        this.$modal.msgError("\u8054\u7cfb\u7535\u8bdd\u53ea\u80fd\u8f93\u5165\u6570\u5b57")
+        return
+      }
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.warehouseId !== undefined) {

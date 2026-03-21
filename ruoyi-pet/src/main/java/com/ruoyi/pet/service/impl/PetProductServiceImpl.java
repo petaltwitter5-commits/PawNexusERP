@@ -44,6 +44,7 @@ public class PetProductServiceImpl implements IPetProductService
     @Override
     public int insertPetProduct(PetProduct product)
     {
+        validateNumericFields(product);
         fillDefaults(product);
         fillCategory(product);
         return productMapper.insertPetProduct(product);
@@ -52,6 +53,7 @@ public class PetProductServiceImpl implements IPetProductService
     @Override
     public int updatePetProduct(PetProduct product)
     {
+        validateNumericFields(product);
         fillDefaults(product);
         fillCategory(product);
         return productMapper.updatePetProduct(product);
@@ -61,6 +63,14 @@ public class PetProductServiceImpl implements IPetProductService
     public int deletePetProductByIds(Long[] productIds, String updateBy)
     {
         return productMapper.deletePetProductByIds(productIds, updateBy);
+    }
+
+    private void validateNumericFields(PetProduct product)
+    {
+        if (StringUtils.isNotEmpty(product.getBarcode()) && !StringUtils.isNumeric(product.getBarcode()))
+        {
+            throw new ServiceException("\u6761\u7801\u53ea\u80fd\u4e3a\u6570\u5b57");
+        }
     }
 
     private void fillDefaults(PetProduct product)

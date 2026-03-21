@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pet.domain.PetSupplier;
 import com.ruoyi.pet.mapper.PetSupplierMapper;
@@ -38,6 +39,7 @@ public class PetSupplierServiceImpl implements IPetSupplierService
     @Override
     public int insertPetSupplier(PetSupplier supplier)
     {
+        validateNumericFields(supplier);
         fillDefaults(supplier);
         return supplierMapper.insertPetSupplier(supplier);
     }
@@ -45,6 +47,7 @@ public class PetSupplierServiceImpl implements IPetSupplierService
     @Override
     public int updatePetSupplier(PetSupplier supplier)
     {
+        validateNumericFields(supplier);
         fillDefaults(supplier);
         return supplierMapper.updatePetSupplier(supplier);
     }
@@ -53,6 +56,14 @@ public class PetSupplierServiceImpl implements IPetSupplierService
     public int deletePetSupplierByIds(Long[] supplierIds, String updateBy)
     {
         return supplierMapper.deletePetSupplierByIds(supplierIds, updateBy);
+    }
+
+    private void validateNumericFields(PetSupplier supplier)
+    {
+        if (StringUtils.isNotEmpty(supplier.getContactPhone()) && !StringUtils.isNumeric(supplier.getContactPhone()))
+        {
+            throw new ServiceException("\u8054\u7cfb\u7535\u8bdd\u53ea\u80fd\u4e3a\u6570\u5b57");
+        }
     }
 
     private void fillDefaults(PetSupplier supplier)

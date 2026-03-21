@@ -92,7 +92,14 @@ ERP 相关核心路径：
 - Redis：`localhost:6379`
 - MySQL：`localhost:3306/ry-vue`
 
-如需本地调整，请优先修改配置文件后再启动服务。
+敏感配置清理约定：
+
+- `ruoyi-admin/src/main/resources/application-druid.yml` 中不再提交真实数据库地址、用户名、密码
+- 运行时通过环境变量注入：`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`
+- Druid 监控页账号通过 `DRUID_LOGIN_USERNAME`、`DRUID_LOGIN_PASSWORD` 注入
+- 未显式注入时，仓库仅保留本地开发默认值或空值，避免把生产/公网凭据写入 Git 历史
+
+如需本地调整，请优先使用环境变量或本地私有配置后再启动服务。
 
 ## 5. 数据库初始化
 
