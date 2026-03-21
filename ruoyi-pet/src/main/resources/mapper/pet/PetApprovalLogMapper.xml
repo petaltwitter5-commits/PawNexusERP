@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pet.mapper.PetApprovalLogMapper">
+
+    <resultMap type="PetApprovalLog" id="PetApprovalLogResult">
+        <result property="logId" column="log_id"/>
+        <result property="bizType" column="biz_type"/>
+        <result property="bizId" column="biz_id"/>
+        <result property="bizNo" column="biz_no"/>
+        <result property="stepNo" column="step_no"/>
+        <result property="approverId" column="approver_id"/>
+        <result property="approverName" column="approver_name"/>
+        <result property="action" column="action"/>
+        <result property="fromStatus" column="from_status"/>
+        <result property="toStatus" column="to_status"/>
+        <result property="opinion" column="opinion"/>
+        <result property="actionTime" column="action_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectPetApprovalLogList" resultMap="PetApprovalLogResult">
+        select log_id, biz_type, biz_id, biz_no, step_no, approver_id, approver_name,
+               action, from_status, to_status, opinion, action_time, create_by, create_time
+        from pet_approval_log
+        where biz_type = #{bizType}
+          and biz_id = #{bizId}
+        order by action_time desc, log_id desc
+    </select>
+
+    <select id="selectMaxStepNo" resultType="Integer">
+        select ifnull(max(step_no), 0)
+        from pet_approval_log
+        where biz_type = #{bizType}
+          and biz_id = #{bizId}
+    </select>
+
+    <insert id="insertPetApprovalLog" parameterType="PetApprovalLog" useGeneratedKeys="true" keyProperty="logId">
+        insert into pet_approval_log (
+            biz_type, biz_id, biz_no, step_no, approver_id, approver_name,
+            action, from_status, to_status, opinion, action_time, create_by, create_time
+        ) values (
+            #{bizType}, #{bizId}, #{bizNo}, #{stepNo}, #{approverId}, #{approverName},
+            #{action}, #{fromStatus}, #{toStatus}, #{opinion}, #{actionTime}, #{createBy}, sysdate()
+        )
+    </insert>
+
+</mapper>

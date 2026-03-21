@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.pet.domain.PetApprovalLog;
 import com.ruoyi.pet.domain.PetCustomer;
 import com.ruoyi.pet.domain.PetProduct;
 import com.ruoyi.pet.domain.PetSaleOrder;
@@ -21,6 +22,7 @@ import com.ruoyi.pet.mapper.PetCustomerMapper;
 import com.ruoyi.pet.mapper.PetProductMapper;
 import com.ruoyi.pet.mapper.PetSaleOrderMapper;
 import com.ruoyi.pet.mapper.PetWarehouseMapper;
+import com.ruoyi.pet.service.IPetApprovalLogService;
 import com.ruoyi.pet.service.IPetSaleOrderService;
 
 @Service
@@ -32,6 +34,10 @@ public class PetSaleOrderServiceImpl implements IPetSaleOrderService
     private static final String STATUS_REJECTED = "rejected";
     private static final String APPROVAL_PENDING = "pending";
     private static final String OUTBOUND_PENDING = "pending";
+    private static final String BIZ_TYPE_SALE_ORDER = "SALE_ORDER";
+    private static final String ACTION_SUBMIT = "submit";
+    private static final String ACTION_APPROVE = "approve";
+    private static final String ACTION_REJECT = "reject";
 
     @Autowired
     private PetSaleOrderMapper saleOrderMapper;
@@ -45,6 +51,9 @@ public class PetSaleOrderServiceImpl implements IPetSaleOrderService
     @Autowired
     private PetWarehouseMapper warehouseMapper;
 
+    @Autowired
+    private IPetApprovalLogService approvalLogService;
+
     @Override
     public PetSaleOrder selectPetSaleOrderById(Long orderId)
     {
@@ -52,6 +61,7 @@ public class PetSaleOrderServiceImpl implements IPetSaleOrderService
         if (StringUtils.isNotNull(saleOrder))
         {
             saleOrder.setItemList(saleOrderMapper.selectPetSaleOrderItemList(orderId));
+            saleOrder.setApprovalLogList(approvalLogService.selectPetApprovalLogList(BIZ_TYPE_SALE_ORDER, orderId));
         }
         return saleOrder;
     }
@@ -129,43 +139,66 @@ public class PetSaleOrderServiceImpl implements IPetSaleOrderService
             throw new ServiceException("销售单号已存在");
         }
         saleOrder.setItemList(itemList);
+        String fromStatus = saleOrder.getApprovalStatus();
         saleOrder.setStatus(STATUS_SUBMITTED);
         saleOrder.setApprovalStatus(APPROVAL_PENDING);
         saleOrder.setReviewById(null);
         saleOrder.setReviewByName(null);
         saleOrder.setReviewTime(null);
         saleOrder.setUpdateBy(updateBy);
-        return saleOrderMapper.updatePetSaleOrderStatus(saleOrder);
+        int rows = saleOrderMapper.updatePetSaleOrderStatus(saleOrder);
+        if (rows > 0)
+        {
+            insertApprovalLog(saleOrder, ACTION_SUBMIT, fromStatus, APPROVAL_PENDING, null, updateBy);
+        }
+        return rows;
     }
 
     @Transactional
     @Override
-    public int approvePetSaleOrder(Long orderId, String updateBy)
+    public int approvePetSaleOrder(Long orderId, String updateBy, String opinion)
     {
         PetSaleOrder saleOrder = getRequiredSaleOrder(orderId);
         assertPendingApproval(saleOrder);
+        String fromStatus = saleOrder.getApprovalStatus();
         saleOrder.setStatus(STATUS_APPROVED);
         saleOrder.setApprovalStatus(STATUS_APPROVED);
         saleOrder.setReviewById(SecurityUtils.getUserId());
         saleOrder.setReviewByName(getCurrentOperatorName());
         saleOrder.setReviewTime(new Date());
         saleOrder.setUpdateBy(updateBy);
-        return saleOrderMapper.updatePetSaleOrderStatus(saleOrder);
+        int rows = saleOrderMapper.updatePetSaleOrderStatus(saleOrder);
+        if (rows > 0)
+        {
+            insertApprovalLog(saleOrder, ACTION_APPROVE, fromStatus, STATUS_APPROVED, opinion, updateBy);
+        }
+        return rows;
     }
 
     @Transactional
     @Override
-    public int rejectPetSaleOrder(Long orderId, String updateBy)
+    public int rejectPetSaleOrder(Long orderId, String updateBy, String opinion)
     {
         PetSaleOrder saleOrder = getRequiredSaleOrder(orderId);
         assertPendingApproval(saleOrder);
+        opinion = StringUtils.trim(opinion);
+        if (StringUtils.isEmpty(opinion))
+        {
+            throw new ServiceException("驳回原因不能为空");
+        }
+        String fromStatus = saleOrder.getApprovalStatus();
         saleOrder.setStatus(STATUS_REJECTED);
         saleOrder.setApprovalStatus(STATUS_REJECTED);
         saleOrder.setReviewById(SecurityUtils.getUserId());
         saleOrder.setReviewByName(getCurrentOperatorName());
         saleOrder.setReviewTime(new Date());
         saleOrder.setUpdateBy(updateBy);
-        return saleOrderMapper.updatePetSaleOrderStatus(saleOrder);
+        int rows = saleOrderMapper.updatePetSaleOrderStatus(saleOrder);
+        if (rows > 0)
+        {
+            insertApprovalLog(saleOrder, ACTION_REJECT, fromStatus, STATUS_REJECTED, opinion, updateBy);
+        }
+        return rows;
     }
 
     private void prepareNewSaleOrder(PetSaleOrder saleOrder)
@@ -391,5 +424,22 @@ public class PetSaleOrderServiceImpl implements IPetSaleOrderService
     private String generateOrderNo()
     {
         return "SO" + DateUtils.dateTimeNow() + IdUtils.fastSimpleUUID().substring(0, 4).toUpperCase();
+    }
+
+    private void insertApprovalLog(PetSaleOrder saleOrder, String action, String fromStatus, String toStatus, String opinion, String updateBy)
+    {
+        PetApprovalLog approvalLog = new PetApprovalLog();
+        approvalLog.setBizType(BIZ_TYPE_SALE_ORDER);
+        approvalLog.setBizId(saleOrder.getOrderId());
+        approvalLog.setBizNo(saleOrder.getOrderNo());
+        approvalLog.setAction(action);
+        approvalLog.setFromStatus(fromStatus);
+        approvalLog.setToStatus(toStatus);
+        approvalLog.setOpinion(StringUtils.trim(opinion));
+        approvalLog.setApproverId(SecurityUtils.getUserId());
+        approvalLog.setApproverName(getCurrentOperatorName());
+        approvalLog.setActionTime(new Date());
+        approvalLog.setCreateBy(updateBy);
+        approvalLogService.insertPetApprovalLog(approvalLog);
     }
 }

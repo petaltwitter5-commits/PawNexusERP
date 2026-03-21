@@ -45,16 +45,18 @@ export function submitSaleOrder(orderId) {
   })
 }
 
-export function approveSaleOrder(orderId) {
+export function approveSaleOrder(orderId, data) {
   return request({
     url: '/pet/saleOrder/approve/' + orderId,
-    method: 'post'
+    method: 'post',
+    data: data
   })
 }
 
-export function rejectSaleOrder(orderId) {
+export function rejectSaleOrder(orderId, data) {
   return request({
     url: '/pet/saleOrder/reject/' + orderId,
-    method: 'post'
+    method: 'post',
+    data: data
   })
 }
