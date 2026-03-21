@@ -19,7 +19,7 @@ public interface IPetSaleOrderService
 
     int submitPetSaleOrder(Long orderId, String updateBy);
 
-    int approvePetSaleOrder(Long orderId, String updateBy);
+    int approvePetSaleOrder(Long orderId, String updateBy, String opinion);
 
-    int rejectPetSaleOrder(Long orderId, String updateBy);
+    int rejectPetSaleOrder(Long orderId, String updateBy, String opinion);
 }

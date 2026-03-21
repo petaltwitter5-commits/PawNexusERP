@@ -62,7 +62,6 @@
 
     <el-table v-loading="loading" :data="saleOrderList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="订单ID" align="center" prop="orderId" width="90" />
       <el-table-column label="销售单号" align="center" prop="orderNo" width="180" />
       <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
       <el-table-column label="发货仓库" align="center" prop="warehouseName" width="140" />
@@ -91,7 +90,7 @@
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="420">
@@ -295,6 +294,44 @@
           <div>整单优惠：{{ formatAmount(form.discountAmount) }}</div>
           <div>应收金额：{{ formatAmount(form.receivableAmount) }}</div>
           <div v-if="form.approvalStatus">审批状态：{{ getOptionLabel(approvalStatusOptions, form.approvalStatus) }}</div>
+          <div v-if="form.reviewByName">最近审核人：{{ form.reviewByName }}</div>
+          <div v-if="form.reviewTime">最近审核时间：{{ parseTime(form.reviewTime, '{y}-{m}-{d}') }}</div>
+        </div>
+
+        <el-alert
+          v-if="latestRejectOpinion()"
+          class="approval-alert"
+          type="error"
+          :closable="false"
+          :title="'最近驳回原因：' + latestRejectOpinion()"
+        />
+
+        <div v-if="form.approvalLogList && form.approvalLogList.length" class="approval-history">
+          <el-divider content-position="left">审批记录</el-divider>
+          <el-table :data="form.approvalLogList" border size="mini">
+            <el-table-column label="步骤" align="center" prop="stepNo" width="70" />
+            <el-table-column label="动作" align="center" width="100">
+              <template slot-scope="scope">
+                <el-tag size="mini" :type="approvalActionTagType(scope.row.action)">{{ approvalActionLabel(scope.row.action) }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="状态变化" min-width="180">
+              <template slot-scope="scope">
+                <span>{{ approvalStatusLabel(scope.row.fromStatus) }} -> {{ approvalStatusLabel(scope.row.toStatus) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="审批人" align="center" prop="approverName" width="120" />
+            <el-table-column label="审批时间" align="center" prop="actionTime" width="180">
+              <template slot-scope="scope">
+                <span>{{ parseTime(scope.row.actionTime, '{y}-{m}-{d}') }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="审批意见" prop="opinion" min-width="240" :show-overflow-tooltip="true">
+              <template slot-scope="scope">
+                <span>{{ scope.row.opinion || "-" }}</span>
+              </template>
+            </el-table-column>
+          </el-table>
         </div>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -425,7 +462,8 @@ export default {
         receivableAmount: 0,
         paidAmount: 0,
         remark: undefined,
-        itemList: []
+        itemList: [],
+        approvalLogList: []
       }
       this.checkedItemRows = []
       this.formReadonly = false
@@ -472,6 +510,9 @@ export default {
         if (!this.form.itemList) {
           this.form.itemList = []
         }
+        if (!this.form.approvalLogList) {
+          this.form.approvalLogList = []
+        }
         this.repairItemLines()
         this.recalculateOrderAmount()
         this.formReadonly = readonly
@@ -515,16 +556,39 @@ export default {
       }).catch(() => {})
     },
     handleApprove(row) {
-      this.$modal.confirm('是否确认审批通过销售订单"' + row.orderNo + '"？').then(() => {
-        return approveSaleOrder(row.orderId)
+      this.$prompt('请输入审批意见（可选）', '审批通过销售订单', {
+        confirmButtonText: '通 过',
+        cancelButtonText: '取 消',
+        inputPlaceholder: '可填写本次审批说明',
+        inputValidator: (value) => {
+          if (value && value.trim().length > 500) {
+            return '审批意见不能超过500个字符'
+          }
+          return true
+        }
+      }).then(({ value }) => {
+        return approveSaleOrder(row.orderId, { opinion: value ? value.trim() : "" })
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("审批通过")
       }).catch(() => {})
     },
     handleReject(row) {
-      this.$modal.confirm('是否确认驳回销售订单"' + row.orderNo + '"？').then(() => {
-        return rejectSaleOrder(row.orderId)
+      this.$prompt('请输入驳回原因', '驳回销售订单', {
+        confirmButtonText: '驳 回',
+        cancelButtonText: '取 消',
+        inputPlaceholder: '驳回原因将进入审批记录',
+        inputValidator: (value) => {
+          if (!value || !value.trim()) {
+            return '驳回原因不能为空'
+          }
+          if (value.trim().length > 500) {
+            return '驳回原因不能超过500个字符'
+          }
+          return true
+        }
+      }).then(({ value }) => {
+        return rejectSaleOrder(row.orderId, { opinion: value.trim() })
       }).then(() => {
         this.getList()
         this.$modal.msgSuccess("已驳回")
@@ -648,6 +712,28 @@ export default {
     productOptionLabel(product) {
       return product.productCode + " - " + product.productName
     },
+    approvalActionLabel(action) {
+      return {
+        submit: "提交",
+        approve: "通过",
+        reject: "驳回"
+      }[action] || action || "-"
+    },
+    approvalActionTagType(action) {
+      return {
+        submit: "warning",
+        approve: "success",
+        reject: "danger"
+      }[action] || "info"
+    },
+    approvalStatusLabel(value) {
+      return this.getOptionLabel(this.approvalStatusOptions, value)
+    },
+    latestRejectOpinion() {
+      const logs = this.form.approvalLogList || []
+      const latestRejectLog = logs.find(item => item.action === "reject" && item.opinion)
+      return latestRejectLog ? latestRejectLog.opinion : ""
+    },
     getOptionLabel(options, value) {
       const match = options.find(item => item.value === value)
       return match ? match.label : value || "-"
@@ -694,5 +780,13 @@ export default {
   border: 1px solid #ebeef5;
   border-radius: 4px;
   color: #606266;
+}
+
+.approval-alert {
+  margin-top: 16px;
+}
+
+.approval-history {
+  margin-top: 16px;
 }
 </style>
