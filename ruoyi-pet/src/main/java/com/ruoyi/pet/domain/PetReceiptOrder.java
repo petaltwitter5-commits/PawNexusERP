@@ -7,6 +7,7 @@ import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class PetReceiptOrder extends BaseEntity
 {
@@ -20,6 +21,7 @@ public class PetReceiptOrder extends BaseEntity
     private String sourceType;
 
     @NotNull(message = "来源单据不能为空")
+    @Positive(message = "来源单据ID必须为正整数")
     private Long sourceId;
 
     @Excel(name = "来源单号")

@@ -5,7 +5,9 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class PetOtherIncome extends BaseEntity
 {
@@ -48,6 +50,8 @@ public class PetOtherIncome extends BaseEntity
     public void setBusinessDate(Date businessDate) { this.businessDate = businessDate; }
     public String getPayMethod() { return payMethod; }
     public void setPayMethod(String payMethod) { this.payMethod = payMethod; }
+    @NotNull(message = "收入金额不能为空")
+    @DecimalMin(value = "0.01", message = "收入金额必须大于0")
     public BigDecimal getAmount() { return amount; }
     public void setAmount(BigDecimal amount) { this.amount = amount; }
     public String getStatus() { return status; }

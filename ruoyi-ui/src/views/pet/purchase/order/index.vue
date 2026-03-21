@@ -291,6 +291,7 @@ import { listPurchaseOrder, getPurchaseOrder, delPurchaseOrder, addPurchaseOrder
 import { listSupplier } from "@/api/pet/supplier"
 import { listWarehouse } from "@/api/pet/warehouse"
 import { listProduct } from "@/api/pet/product"
+import { getPositiveQuantityError, hasNonNegativeNumber, hasPositiveNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetPurchaseOrder",
@@ -464,7 +465,7 @@ export default {
         return
       }
       this.$refs["form"].validate(valid => {
-        if (!valid) {
+        if (!valid || !this.validateItemNumbers()) {
           return
         }
         this.recalculateOrderAmount()
@@ -475,6 +476,33 @@ export default {
           this.getList()
         })
       })
+    },
+    validateItemNumbers() {
+      if (!hasNonNegativeNumber(this.form.paidAmount)) {
+        this.$modal.msgError("已付金额必须为大于等于0的数字")
+        return false
+      }
+      for (const [index, item] of (this.form.itemList || []).entries()) {
+        const rowNo = item.lineNo || index + 1
+        if (!item.productId) {
+          this.$modal.msgError(`第${rowNo}行未选择商品`)
+          return false
+        }
+        const qtyError = getPositiveQuantityError(item.qty, `第${rowNo}行采购数量`)
+        if (qtyError) {
+          this.$modal.msgError(qtyError)
+          return false
+        }
+        if (!hasNonNegativeNumber(item.unitPrice)) {
+          this.$modal.msgError(`第${rowNo}行采购单价必须为大于等于0的数字`)
+          return false
+        }
+        if (!hasNonNegativeNumber(item.taxAmount)) {
+          this.$modal.msgError(`第${rowNo}行税额必须为大于等于0的数字`)
+          return false
+        }
+      }
+      return true
     },
     handleDelete(row) {
       const orderIds = row.orderId || this.ids
@@ -578,10 +606,13 @@ export default {
       this.recalculateLine(row)
     },
     recalculateLine(row) {
-      const qty = Number(row.qty || 0)
-      const unitPrice = Number(row.unitPrice || 0)
-      const taxAmount = Number(row.taxAmount || 0)
-      row.lineAmount = Number((qty * unitPrice + taxAmount).toFixed(2))
+      const qty = normalizeFixedNumber(row.qty, 3)
+      const unitPrice = normalizeFixedNumber(row.unitPrice, 2)
+      const taxAmount = normalizeFixedNumber(row.taxAmount, 2)
+      row.qty = qty
+      row.unitPrice = unitPrice
+      row.taxAmount = taxAmount
+      row.lineAmount = normalizeFixedNumber(qty * unitPrice + taxAmount, 2)
       this.recalculateOrderAmount()
     },
     recalculateOrderAmount() {
@@ -589,16 +620,16 @@ export default {
       let totalAmount = 0
       ;(this.form.itemList || []).forEach((item, index) => {
         item.lineNo = index + 1
-        item.qty = item.qty === undefined || item.qty === null ? 0 : item.qty
-        item.unitPrice = item.unitPrice === undefined || item.unitPrice === null ? 0 : item.unitPrice
-        item.taxAmount = item.taxAmount === undefined || item.taxAmount === null ? 0 : item.taxAmount
-        item.lineAmount = Number((Number(item.qty) * Number(item.unitPrice) + Number(item.taxAmount)).toFixed(2))
-        totalQty += Number(item.qty || 0)
-        totalAmount += Number(item.lineAmount || 0)
+        item.qty = normalizeFixedNumber(item.qty, 3)
+        item.unitPrice = normalizeFixedNumber(item.unitPrice, 2)
+        item.taxAmount = normalizeFixedNumber(item.taxAmount, 2)
+        item.lineAmount = normalizeFixedNumber(item.qty * item.unitPrice + item.taxAmount, 2)
+        totalQty += item.qty
+        totalAmount += item.lineAmount
       })
-      this.form.totalQty = Number(totalQty.toFixed(3))
-      this.form.totalAmount = Number(totalAmount.toFixed(2))
-      this.form.paidAmount = Number(Number(this.form.paidAmount || 0).toFixed(2))
+      this.form.totalQty = normalizeFixedNumber(totalQty, 3)
+      this.form.totalAmount = normalizeFixedNumber(totalAmount, 2)
+      this.form.paidAmount = normalizeFixedNumber(this.form.paidAmount, 2)
     },
     repairItemLines() {
       ;(this.form.itemList || []).forEach((item, index) => {

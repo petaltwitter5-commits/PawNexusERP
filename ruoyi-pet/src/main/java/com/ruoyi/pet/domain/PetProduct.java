@@ -1,12 +1,15 @@
 package com.ruoyi.pet.domain;
 
 import java.math.BigDecimal;
+import java.util.List;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.xss.Xss;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -53,6 +56,8 @@ public class PetProduct extends BaseEntity
 
     @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
     private String status;
+
+    private List<PetStock> stockConfigs;
 
     private String delFlag;
 
@@ -160,6 +165,8 @@ public class PetProduct extends BaseEntity
         this.brand = brand;
     }
 
+    @NotNull(message = "采购价不能为空")
+    @DecimalMin(value = "0.00", message = "采购价不能小于0")
     public BigDecimal getCostPrice()
     {
         return costPrice;
@@ -170,6 +177,8 @@ public class PetProduct extends BaseEntity
         this.costPrice = costPrice;
     }
 
+    @NotNull(message = "批发价不能为空")
+    @DecimalMin(value = "0.00", message = "批发价不能小于0")
     public BigDecimal getWholesalePrice()
     {
         return wholesalePrice;
@@ -180,6 +189,8 @@ public class PetProduct extends BaseEntity
         this.wholesalePrice = wholesalePrice;
     }
 
+    @NotNull(message = "零售价不能为空")
+    @DecimalMin(value = "0.00", message = "零售价不能小于0")
     public BigDecimal getRetailPrice()
     {
         return retailPrice;
@@ -198,6 +209,16 @@ public class PetProduct extends BaseEntity
     public void setStatus(String status)
     {
         this.status = status;
+    }
+
+    public List<PetStock> getStockConfigs()
+    {
+        return stockConfigs;
+    }
+
+    public void setStockConfigs(List<PetStock> stockConfigs)
+    {
+        this.stockConfigs = stockConfigs;
     }
 
     public String getDelFlag()

@@ -164,6 +164,7 @@
 
 <script>
 import { listSupplier, getSupplier, delSupplier, addSupplier, updateSupplier } from "@/api/pet/supplier"
+import { hasNonNegativeNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetSupplier",
@@ -280,6 +281,11 @@ export default {
         this.$modal.msgError("\u8054\u7cfb\u7535\u8bdd\u53ea\u80fd\u8f93\u5165\u6570\u5b57")
         return
       }
+      if (!hasNonNegativeNumber(this.form.creditLimit)) {
+        this.$modal.msgError("信用额度必须为大于等于0的数字")
+        return
+      }
+      this.form.creditLimit = normalizeFixedNumber(this.form.creditLimit, 2)
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.supplierId !== undefined) {

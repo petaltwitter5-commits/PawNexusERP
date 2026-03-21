@@ -254,6 +254,7 @@ import { listTransfer, getTransfer, delTransfer, addTransfer, updateTransfer, ap
 import { listWarehouse } from "@/api/pet/warehouse"
 import { listProduct } from "@/api/pet/product"
 import { listStock } from "@/api/pet/stock"
+import { getPositiveQuantityError, hasNonNegativeNumber, hasPositiveNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetInventoryTransfer",
@@ -563,7 +564,8 @@ export default {
         return false
       }
       const productIds = []
-      for (const item of this.form.itemList) {
+      for (const [index, item] of this.form.itemList.entries()) {
+        const rowNo = item.lineNo || index + 1
         if (!item.productId) {
           this.$modal.msgError("调拨明细存在未选择商品的行")
           return false
@@ -572,8 +574,13 @@ export default {
           this.$modal.msgError("调拨明细中存在重复商品")
           return false
         }
-        if (!item.qty || Number(item.qty) <= 0) {
-          this.$modal.msgError("调拨数量必须大于0")
+        const qtyError = getPositiveQuantityError(item.qty, `第${rowNo}行调拨数量`)
+        if (qtyError) {
+          this.$modal.msgError(qtyError)
+          return false
+        }
+        if (!hasNonNegativeNumber(item.unitPrice)) {
+          this.$modal.msgError("调拨单价必须为大于等于0的数字")
           return false
         }
         productIds.push(item.productId)
@@ -608,12 +615,14 @@ export default {
       let totalAmount = 0
       ;(this.form.itemList || []).forEach((item, index) => {
         item.lineNo = index + 1
-        item.lineAmount = Number((Number(item.qty || 0) * Number(item.unitPrice || 0)).toFixed(2))
-        totalQty += Number(item.qty || 0)
-        totalAmount += Number(item.lineAmount || 0)
+        item.qty = normalizeFixedNumber(item.qty, 3)
+        item.unitPrice = normalizeFixedNumber(item.unitPrice, 2)
+        item.lineAmount = normalizeFixedNumber(item.qty * item.unitPrice, 2)
+        totalQty += item.qty
+        totalAmount += item.lineAmount
       })
-      this.form.totalQty = Number(totalQty.toFixed(3))
-      this.form.totalAmount = Number(totalAmount.toFixed(2))
+      this.form.totalQty = normalizeFixedNumber(totalQty, 3)
+      this.form.totalAmount = normalizeFixedNumber(totalAmount, 2)
     },
     findProduct(productId) {
       return (this.productOptions || []).find(item => item.productId === productId)

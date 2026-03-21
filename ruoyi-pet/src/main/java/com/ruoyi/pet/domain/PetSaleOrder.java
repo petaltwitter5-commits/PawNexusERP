@@ -10,6 +10,7 @@ import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.xss.Xss;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -228,6 +229,8 @@ public class PetSaleOrder extends BaseEntity
         this.totalAmount = totalAmount;
     }
 
+    @NotNull(message = "整单优惠不能为空")
+    @DecimalMin(value = "0.00", message = "整单优惠不能小于0")
     public BigDecimal getDiscountAmount()
     {
         return discountAmount;
@@ -248,6 +251,8 @@ public class PetSaleOrder extends BaseEntity
         this.receivableAmount = receivableAmount;
     }
 
+    @NotNull(message = "已收金额不能为空")
+    @DecimalMin(value = "0.00", message = "已收金额不能小于0")
     public BigDecimal getPaidAmount()
     {
         return paidAmount;

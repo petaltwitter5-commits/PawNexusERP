@@ -129,7 +129,7 @@ public class PetPurchaseReturnItem extends BaseEntity
     }
 
     @NotNull(message = "退货数量不能为空")
-    @DecimalMin(value = "0.001", message = "退货数量必须大于0")
+    @DecimalMin(value = "0.001", message = "退货数量必须大于0，请输入普通数字，最多3位小数，不支持科学计数法")
     public BigDecimal getQty()
     {
         return qty;
@@ -140,6 +140,8 @@ public class PetPurchaseReturnItem extends BaseEntity
         this.qty = qty;
     }
 
+    @NotNull(message = "单价不能为空")
+    @DecimalMin(value = "0.00", message = "单价不能小于0")
     public BigDecimal getUnitPrice()
     {
         return unitPrice;
