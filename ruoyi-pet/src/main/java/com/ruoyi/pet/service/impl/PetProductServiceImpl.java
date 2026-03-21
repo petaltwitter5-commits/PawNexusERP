@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pet.domain.PetProduct;
@@ -61,6 +62,7 @@ public class PetProductServiceImpl implements IPetProductService
     }
 
     @Override
+    @Transactional
     public int insertPetProduct(PetProduct product)
     {
         validateNumericFields(product);
@@ -72,6 +74,7 @@ public class PetProductServiceImpl implements IPetProductService
     }
 
     @Override
+    @Transactional
     public int updatePetProduct(PetProduct product)
     {
         validateNumericFields(product);
@@ -133,15 +136,18 @@ public class PetProductServiceImpl implements IPetProductService
 
     private List<PetStock> loadStockConfigs(Long productId)
     {
-        PetStock query = new PetStock();
-        query.setProductId(productId);
-        return stockMapper.selectPetStockList(query);
+        return stockMapper.selectActiveStockConfigsByProductId(productId);
     }
 
     private void saveStockConfigs(PetProduct product, String operator)
     {
-        if (StringUtils.isNull(product.getProductId()) || product.getStockConfigs() == null)
+        if (StringUtils.isNull(product.getProductId()))
         {
+            return;
+        }
+        if (product.getStockConfigs() == null)
+        {
+            stockMapper.deleteInvalidStockConfigsByProductId(product.getProductId());
             return;
         }
         Set<Long> warehouseIds = new HashSet<>();
@@ -191,6 +197,7 @@ public class PetProductServiceImpl implements IPetProductService
             stock.setUpdateBy(operator);
             stockMapper.updatePetStock(stock);
         }
+        stockMapper.deleteInvalidStockConfigsByProductId(product.getProductId());
     }
 
     private void validateSafeQtyRange(String warehouseName, BigDecimal safeQtyMin, BigDecimal safeQtyMax)

@@ -119,6 +119,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         limit 1
     </select>
 
+    <select id="selectActiveStockConfigsByProductId" parameterType="Long" resultMap="PetStockResult">
+        select s.stock_id, s.warehouse_id, w.warehouse_code, w.warehouse_name,
+               s.product_id, s.current_qty, s.locked_qty, s.available_qty, s.safe_qty_min, s.safe_qty_max,
+               s.avg_cost, s.last_txn_time, s.remark, s.create_by, s.create_time, s.update_by, s.update_time
+        from pet_stock s
+        inner join pet_warehouse w on s.warehouse_id = w.warehouse_id and w.del_flag = '0'
+        where s.product_id = #{productId}
+        order by s.stock_id desc
+    </select>
+
     <select id="selectPetStockList" parameterType="PetStock" resultMap="PetStockResult">
         <include refid="selectPetStockVo"/>
         <include refid="petStockWhere"/>
@@ -194,6 +204,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </set>
         where stock_id = #{stockId}
     </update>
+
+    <delete id="deletePetStockByWarehouseIds">
+        delete from pet_stock
+        where warehouse_id in
+        <foreach collection="warehouseIds" item="warehouseId" open="(" separator="," close=")">
+            #{warehouseId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteInvalidStockConfigsByProductId" parameterType="Long">
+        delete from pet_stock
+        where product_id = #{productId}
+          and coalesce(current_qty, 0) = 0
+          and coalesce(locked_qty, 0) = 0
+          and coalesce(available_qty, 0) = 0
+          and not exists (
+              select 1
+              from pet_warehouse w
+              where w.warehouse_id = pet_stock.warehouse_id
+                and w.del_flag = '0'
+          )
+    </delete>
 
     <insert id="insertPetStockTxn" parameterType="PetStockTxn" useGeneratedKeys="true" keyProperty="txnId">
         insert into pet_stock_txn (
