@@ -5,6 +5,7 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 public class PetReceiptOrder extends BaseEntity
@@ -42,6 +43,8 @@ public class PetReceiptOrder extends BaseEntity
     private String payMethod;
 
     @Excel(name = "收款金额")
+    @NotNull(message = "收款金额不能为空")
+    @DecimalMin(value = "0.01", message = "收款金额必须大于0")
     private BigDecimal amount;
 
     @Excel(name = "已核销金额")

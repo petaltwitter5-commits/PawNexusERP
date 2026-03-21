@@ -9,7 +9,9 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pet.domain.PetStock;
 import com.ruoyi.pet.domain.PetStockTxn;
+import com.ruoyi.pet.domain.PetWarehouse;
 import com.ruoyi.pet.mapper.PetStockMapper;
+import com.ruoyi.pet.mapper.PetWarehouseMapper;
 
 @Component
 public class PetInventoryLedgerSupport
@@ -20,9 +22,13 @@ public class PetInventoryLedgerSupport
     @Autowired
     private PetStockMapper stockMapper;
 
+    @Autowired
+    private PetWarehouseMapper warehouseMapper;
+
     public void inbound(String bizType, Long bizId, String bizNo, Long warehouseId, Long productId, BigDecimal qty,
         BigDecimal unitCost, Date businessTime, Long operatorId, String operatorName, String remark, String createBy)
     {
+        requireWarehouseExists(warehouseId);
         BigDecimal normalizedQty = normalizeQty(qty);
         BigDecimal normalizedCost = normalizeAmount(unitCost);
         Date txnTime = businessTime == null ? new Date() : businessTime;
@@ -65,10 +71,11 @@ public class PetInventoryLedgerSupport
     public void outbound(String bizType, Long bizId, String bizNo, Long warehouseId, Long productId, BigDecimal qty,
         Date businessTime, Long operatorId, String operatorName, String remark, String createBy)
     {
+        requireWarehouseExists(warehouseId);
         PetStock stock = stockMapper.selectPetStock(warehouseId, productId);
         if (StringUtils.isNull(stock))
         {
-            throw new ServiceException("商品库存不存在，无法执行出库");
+            throw new ServiceException("\u5546\u54c1\u5e93\u5b58\u4e0d\u5b58\u5728\uff0c\u65e0\u6cd5\u6267\u884c\u51fa\u5e93");
         }
         BigDecimal normalizedQty = normalizeQty(qty);
         BigDecimal qtyBefore = normalizeQty(stock.getCurrentQty());
@@ -76,7 +83,7 @@ public class PetInventoryLedgerSupport
         BigDecimal availableQty = normalizeQty(stock.getAvailableQty());
         if (availableQty.compareTo(normalizedQty) < 0)
         {
-            throw new ServiceException("商品库存不足，无法执行出库");
+            throw new ServiceException("\u5546\u54c1\u5e93\u5b58\u4e0d\u8db3\uff0c\u65e0\u6cd5\u6267\u884c\u51fa\u5e93");
         }
         Date txnTime = businessTime == null ? new Date() : businessTime;
         BigDecimal unitCost = normalizeAmount(stock.getAvgCost());
@@ -129,13 +136,25 @@ public class PetInventoryLedgerSupport
         return stockTxn;
     }
 
+    private void requireWarehouseExists(Long warehouseId)
+    {
+        PetWarehouse warehouse = warehouseMapper.selectPetWarehouseById(warehouseId);
+        if (StringUtils.isNull(warehouse))
+        {
+            throw new ServiceException(
+                "\u4ed3\u5e93\u4e0d\u5b58\u5728\u6216\u5df2\u5220\u9664\uff0c\u65e0\u6cd5\u6267\u884c\u5e93\u5b58\u53d8\u52a8");
+        }
+    }
+
     private BigDecimal normalizeQty(BigDecimal value)
     {
-        return value == null ? BigDecimal.ZERO.setScale(3, RoundingMode.HALF_UP) : value.setScale(3, RoundingMode.HALF_UP);
+        return value == null ? BigDecimal.ZERO.setScale(3, RoundingMode.HALF_UP)
+            : value.setScale(3, RoundingMode.HALF_UP);
     }
 
     private BigDecimal normalizeAmount(BigDecimal value)
     {
-        return value == null ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP) : value.setScale(2, RoundingMode.HALF_UP);
+        return value == null ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
+            : value.setScale(2, RoundingMode.HALF_UP);
     }
 }

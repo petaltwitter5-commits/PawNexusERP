@@ -102,6 +102,10 @@ public class PetReceiptOrderServiceImpl implements IPetReceiptOrderService
         financeSyncSupport.syncReceivableBillBySaleOrder(receiptOrder.getSourceId(), updateBy);
         PetArBill arBill = getOpenArBill(receiptOrder.getSourceId());
         BigDecimal settleAmount = normalizeAmount(receiptOrder.getAmount());
+        if (settleAmount.compareTo(BigDecimal.ZERO) <= 0)
+        {
+            throw new ServiceException("收款金额必须大于0");
+        }
         if (settleAmount.compareTo(normalizeAmount(arBill.getBalanceAmount())) > 0)
         {
             throw new ServiceException("收款金额不能大于应收余额");
@@ -164,9 +168,13 @@ public class PetReceiptOrderServiceImpl implements IPetReceiptOrderService
         financeSyncSupport.syncReceivableBillBySaleOrder(saleOrder.getOrderId(), receiptOrder.getUpdateBy());
         PetArBill arBill = getOpenArBill(saleOrder.getOrderId());
         BigDecimal balanceAmount = normalizeAmount(arBill.getBalanceAmount());
-        if (receiptOrder.getAmount() == null || normalizeAmount(receiptOrder.getAmount()).compareTo(BigDecimal.ZERO) <= 0)
+        if (receiptOrder.getAmount() == null)
         {
             receiptOrder.setAmount(balanceAmount);
+        }
+        if (normalizeAmount(receiptOrder.getAmount()).compareTo(BigDecimal.ZERO) <= 0)
+        {
+            throw new ServiceException("收款金额必须大于0");
         }
         if (normalizeAmount(receiptOrder.getAmount()).compareTo(balanceAmount) > 0)
         {
