@@ -5,7 +5,8 @@
         <el-input v-model="queryParams.orderNo" placeholder="请输入销售单号" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="客户名称" prop="customerName">
-        <el-input v-model="queryParams.customerName" placeholder="请输入客户名称" clearable @keyup.enter.native="handleQuery" />
+        <el-input v-model="queryParams.customerName" placeholder="请输入客户名称" clearable
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="审批状态" prop="approvalStatus">
         <el-select v-model="queryParams.approvalStatus" clearable placeholder="请选择审批状态" style="width: 150px">
@@ -13,15 +14,8 @@
         </el-select>
       </el-form-item>
       <el-form-item label="订单日期">
-        <el-date-picker
-          v-model="daterangeOrderDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
+        <el-date-picker v-model="daterangeOrderDate" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -75,7 +69,8 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['pet:saleOrder:export']">导出明细</el-button>
+        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
+          v-hasPermi="['pet:saleOrder:export']">导出明细</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getData" />
     </el-row>
@@ -93,20 +88,26 @@
       <el-table-column label="应收金额" align="center" prop="receivableAmount" width="120" />
       <el-table-column label="审批状态" align="center" prop="approvalStatus" width="110">
         <template slot-scope="scope">
-          <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{ approvalLabel(scope.row.approvalStatus) }}</el-tag>
+          <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{
+            approvalLabel(scope.row.approvalStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="单据状态" align="center" prop="status" width="110" />
-      <el-table-column label="出库状态" align="center" prop="outboundStatus" width="110" />
+      <el-table-column label="单据状态" align="center" prop="status" width="110">
+        <template slot-scope="scope">
+          <el-tag size="mini" :type="statusTagType(scope.row.status)">{{
+            statusLabel(scope.row.status) }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="出库状态" align="center" prop="outboundStatus" width="110">
+        <template slot-scope="scope">
+          <el-tag size="mini" :type="outboundTagType(scope.row.outboundStatus)">{{
+            outboundLabel(scope.row.outboundStatus) }}</el-tag>
+        </template>
+      </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getData"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getData" />
   </div>
 </template>
 
@@ -127,6 +128,17 @@ export default {
         { label: "待审批", value: "pending" },
         { label: "已通过", value: "approved" },
         { label: "已驳回", value: "rejected" }
+      ],
+      statusOptions: [
+        { label: "草稿", value: "draft" },
+        { label: "已提交", value: "submitted" },
+        { label: "已审核", value: "approved" },
+        { label: "已关闭", value: "closed" }
+      ],
+      outboundStatusOptions: [
+        { label: "未出库", value: "pending" },
+        { label: "部分出库", value: "partial" },
+        { label: "已出库", value: "done" }
       ],
       queryParams: {
         pageNum: 1,
@@ -220,6 +232,14 @@ export default {
       const hit = this.approvalStatusOptions.find(item => item.value === value)
       return hit ? hit.label : (value || "未知")
     },
+    statusLabel(value) {
+      const hit = this.statusOptions.find(item => item.value === value)
+      return hit ? hit.label : (value || "未知")
+    },
+    outboundLabel(value) {
+      const hit = this.outboundStatusOptions.find(item => item.value === value)
+      return hit ? hit.label : (value || "未知")
+    },
     approvalTagType(value) {
       if (value === "approved") {
         return "success"
@@ -228,6 +248,33 @@ export default {
         return "danger"
       }
       return "warning"
+    },
+    statusTagType(value) {
+      if (value === "draft") {
+        return "info"
+      }
+      if (value === "submitted") {
+        return "warning"
+      }
+      if (value === "approved") {
+        return "success"
+      }
+      if (value === "closed") {
+        return "danger"
+      }
+      return "info"
+    },
+    outboundTagType(value) {
+      if (value === "pending") {
+        return "warning"
+      }
+      if (value === "partial") {
+        return "info"
+      }
+      if (value === "done") {
+        return "success"
+      }
+      return "info"
     },
     formatAmount(value) {
       return Number(value || 0).toFixed(2)
