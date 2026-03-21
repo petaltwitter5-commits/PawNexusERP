@@ -51,7 +51,7 @@
       <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
       <el-table-column label="跟进时间" align="center" prop="followDate" width="170">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.followDate) }}</span>
+          <span>{{ parseTime(scope.row.followDate, '{y}-{m}-{d} {h}:{i}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="跟进方式" align="center" prop="followType" width="120">
@@ -62,7 +62,7 @@
       <el-table-column label="跟进内容" align="center" prop="content" min-width="280" :show-overflow-tooltip="true" />
       <el-table-column label="下次跟进" align="center" prop="nextFollowTime" width="170">
         <template slot-scope="scope">
-          <span>{{ scope.row.nextFollowTime ? parseTime(scope.row.nextFollowTime) : '-' }}</span>
+          <span>{{ scope.row.nextFollowTime ? parseTime(scope.row.nextFollowTime, '{y}-{m}-{d} {h}:{i}') : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="跟进人" align="center" prop="ownerName" width="120" />
@@ -100,7 +100,8 @@
               <el-date-picker
                 v-model="form.followDate"
                 type="datetime"
-                value-format="yyyy-MM-dd HH:mm:ss"
+                format="yyyy-MM-dd HH:mm"
+                value-format="yyyy-MM-dd HH:mm"
                 placeholder="请选择跟进时间"
                 style="width: 100%"
               />
@@ -118,7 +119,8 @@
               <el-date-picker
                 v-model="form.nextFollowTime"
                 type="datetime"
-                value-format="yyyy-MM-dd HH:mm:ss"
+                format="yyyy-MM-dd HH:mm"
+                value-format="yyyy-MM-dd HH:mm"
                 placeholder="请选择下次跟进时间"
                 style="width: 100%"
               />
@@ -151,6 +153,7 @@
 
 <script>
 import { listCustomerFollow, getCustomerFollow, delCustomerFollow, addCustomerFollow, updateCustomerFollow } from "@/api/pet/customerFollow"
+import { hasPositiveInteger } from "@/utils/petFormNumber"
 
 export default {
   name: "PetCustomerFollow",
@@ -175,7 +178,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        customerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : undefined,
+        customerId: hasPositiveInteger(this.$route.query.customerId) ? Number(this.$route.query.customerId) : undefined,
         customerName: this.$route.query.customerName || undefined,
         followType: undefined,
         ownerName: undefined
@@ -195,9 +198,24 @@ export default {
     }
   },
   created() {
+    this.rules.customerId.unshift(
+      { validator: this.validatePositiveCustomerId, trigger: "blur" },
+      { validator: this.validatePositiveCustomerId, trigger: "change" }
+    )
     this.getList()
   },
   methods: {
+    validatePositiveCustomerId(rule, value, callback) {
+      if (value === undefined || value === null || value === "") {
+        callback()
+        return
+      }
+      if (!hasPositiveInteger(value)) {
+        callback(new Error("客户ID必须为正整数"))
+        return
+      }
+      callback()
+    },
     getList() {
       this.loading = true
       const params = this.addDateRange({ ...this.queryParams }, this.daterangeFollowDate, "FollowDate")
@@ -219,9 +237,9 @@ export default {
     reset() {
       this.form = {
         followId: undefined,
-        customerId: this.$route.query.customerId ? Number(this.$route.query.customerId) : undefined,
+        customerId: hasPositiveInteger(this.$route.query.customerId) ? Number(this.$route.query.customerId) : undefined,
         customerName: this.$route.query.customerName || undefined,
-        followDate: this.parseTime(new Date(), '{y}-{m}-{d} {h}:{i}:{s}'),
+        followDate: this.parseTime(new Date(), '{y}-{m}-{d} {h}:{i}'),
         followType: "PHONE",
         content: undefined,
         nextFollowTime: undefined,
@@ -238,7 +256,7 @@ export default {
     resetQuery() {
       this.daterangeFollowDate = []
       this.resetForm("queryForm")
-      this.queryParams.customerId = this.$route.query.customerId ? Number(this.$route.query.customerId) : undefined
+      this.queryParams.customerId = hasPositiveInteger(this.$route.query.customerId) ? Number(this.$route.query.customerId) : undefined
       this.queryParams.customerName = this.$route.query.customerName || undefined
       this.handleQuery()
     },
@@ -257,11 +275,29 @@ export default {
       const followId = row.followId || this.ids[0]
       getCustomerFollow(followId).then(response => {
         this.form = response.data || {}
+        this.form.followDate = this.normalizeMinuteDateTime(this.form.followDate)
+        this.form.nextFollowTime = this.normalizeMinuteDateTime(this.form.nextFollowTime)
         this.open = true
         this.title = "修改客户跟进"
       })
     },
+    normalizeMinuteDateTime(value) {
+      if (!value) {
+        return value
+      }
+      if (typeof value === "string") {
+        const normalized = value.replace("T", " ").replace(/\.[\d]{3}/, "")
+        return normalized.length > 16 ? normalized.slice(0, 16) : normalized
+      }
+      return this.parseTime(value, '{y}-{m}-{d} {h}:{i}')
+    },
     submitForm() {
+      if (!hasPositiveInteger(this.form.customerId)) {
+        this.$refs["form"].validateField("customerId")
+        this.$modal.msgError("客户ID必须为正整数")
+        return
+      }
+      this.form.customerId = Number(this.form.customerId)
       this.$refs["form"].validate(valid => {
         if (!valid) {
           return

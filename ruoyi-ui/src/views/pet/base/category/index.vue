@@ -94,6 +94,7 @@
 import { listCategory, listCategoryExcludeChild, treeSelectCategory, getCategory, addCategory, updateCategory, delCategory } from "@/api/pet/category"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
+import { hasNonNegativeInteger } from "@/utils/petFormNumber"
 
 export default {
   name: "PetCategory",
@@ -125,9 +126,24 @@ export default {
     }
   },
   created() {
+    this.rules.orderNum.unshift(
+      { validator: this.validateOrderNum, trigger: "blur" },
+      { validator: this.validateOrderNum, trigger: "change" }
+    )
     this.getList()
   },
   methods: {
+    validateOrderNum(rule, value, callback) {
+      if (value === undefined || value === null || value === "") {
+        callback()
+        return
+      }
+      if (!hasNonNegativeInteger(value)) {
+        callback(new Error("显示排序必须为大于等于0的整数"))
+        return
+      }
+      callback()
+    },
     getList() {
       this.loading = true
       listCategory(this.queryParams).then(response => {
@@ -193,6 +209,12 @@ export default {
       })
     },
     submitForm() {
+      if (!hasNonNegativeInteger(this.form.orderNum)) {
+        this.$refs["form"].validateField("orderNum")
+        this.$modal.msgError("显示排序必须为大于等于0的整数")
+        return
+      }
+      this.form.orderNum = Number(this.form.orderNum)
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.categoryId !== undefined) {

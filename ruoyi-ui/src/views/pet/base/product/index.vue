@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
+    <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="商品编码" prop="productCode">
         <el-input v-model="queryParams.productCode" placeholder="请输入商品编码" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
@@ -45,7 +45,7 @@
       <el-col :span="1.5">
         <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['pet:product:export']">导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" />
     </el-row>
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange">
@@ -86,7 +86,7 @@
       @pagination="getList"
     />
 
-    <el-dialog :title="title" :visible.sync="open" width="780px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="960px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="92px">
         <el-row :gutter="16">
           <el-col :span="12">
@@ -147,6 +147,41 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <el-form-item label="安全库存">
+              <div class="stock-config__tip">
+                按仓库设置安全上下限。安全下限用于低库存预警，安全上限用于超储预警；填 0 表示不启用对应预警。
+              </div>
+              <el-table v-if="form.stockConfigs && form.stockConfigs.length" :data="form.stockConfigs" size="small" border class="stock-config__table">
+                <el-table-column label="仓库" prop="warehouseName" min-width="180" />
+                <el-table-column label="安全下限" min-width="180">
+                  <template slot-scope="scope">
+                    <el-input-number
+                      v-model="scope.row.safeQtyMin"
+                      :precision="3"
+                      :step="0.001"
+                      :min="0"
+                      controls-position="right"
+                      style="width: 100%"
+                    />
+                  </template>
+                </el-table-column>
+                <el-table-column label="安全上限" min-width="180">
+                  <template slot-scope="scope">
+                    <el-input-number
+                      v-model="scope.row.safeQtyMax"
+                      :precision="3"
+                      :step="0.001"
+                      :min="0"
+                      controls-position="right"
+                      style="width: 100%"
+                    />
+                  </template>
+                </el-table-column>
+              </el-table>
+              <div v-else class="stock-config__empty">暂无仓库，当前无法配置安全库存。</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" :rows="3" placeholder="请输入备注" />
             </el-form-item>
@@ -164,12 +199,14 @@
 <script>
 import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/pet/product"
 import { treeSelectCategory } from "@/api/pet/category"
+import { listWarehouse } from "@/api/pet/warehouse"
+import { hasNonNegativeNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 
 export default {
   name: "PetProduct",
-  dicts: ['sys_normal_disable'],
+  dicts: ["sys_normal_disable"],
   components: { Treeselect },
   data() {
     return {
@@ -181,6 +218,7 @@ export default {
       total: 0,
       productList: [],
       categoryOptions: [],
+      warehouseOptions: [],
       title: "",
       open: false,
       queryParams: {
@@ -207,28 +245,12 @@ export default {
   },
   created() {
     this.loadCategoryOptions()
+    this.loadWarehouseOptions()
     this.getList()
   },
   methods: {
-    loadCategoryOptions() {
-      treeSelectCategory().then(response => {
-        this.categoryOptions = response.data || []
-      })
-    },
-    getList() {
-      this.loading = true
-      listProduct(this.queryParams).then(response => {
-        this.productList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
+    createDefaultForm() {
+      return {
         productId: undefined,
         productCode: undefined,
         productName: undefined,
@@ -242,8 +264,110 @@ export default {
         wholesalePrice: 0,
         retailPrice: 0,
         status: "0",
+        stockConfigs: [],
         remark: undefined
       }
+    },
+    loadCategoryOptions() {
+      treeSelectCategory().then(response => {
+        this.categoryOptions = response.data || []
+      })
+    },
+    loadWarehouseOptions() {
+      return listWarehouse({
+        pageNum: 1,
+        pageSize: 1000
+      }).then(response => {
+        this.warehouseOptions = response.rows || []
+        return this.warehouseOptions
+      })
+    },
+    ensureWarehouseOptions() {
+      if (this.warehouseOptions.length) {
+        return Promise.resolve(this.warehouseOptions)
+      }
+      return this.loadWarehouseOptions()
+    },
+    buildStockConfigs(stockConfigs = []) {
+      const configMap = {}
+      ;(stockConfigs || []).forEach(item => {
+        if (!item || item.warehouseId === undefined || item.warehouseId === null) {
+          return
+        }
+        configMap[item.warehouseId] = {
+          warehouseId: item.warehouseId,
+          warehouseName: item.warehouseName,
+          safeQtyMin: item.safeQtyMin !== undefined && item.safeQtyMin !== null ? Number(item.safeQtyMin) : 0,
+          safeQtyMax: item.safeQtyMax !== undefined && item.safeQtyMax !== null ? Number(item.safeQtyMax) : 0
+        }
+      })
+      const configs = this.warehouseOptions.map(warehouse => {
+        const config = configMap[warehouse.warehouseId] || {}
+        return {
+          warehouseId: warehouse.warehouseId,
+          warehouseName: warehouse.warehouseName,
+          safeQtyMin: config.safeQtyMin !== undefined ? config.safeQtyMin : 0,
+          safeQtyMax: config.safeQtyMax !== undefined ? config.safeQtyMax : 0
+        }
+      })
+      const existingWarehouseIds = new Set(configs.map(item => item.warehouseId))
+      ;(stockConfigs || []).forEach(item => {
+        if (!item || existingWarehouseIds.has(item.warehouseId)) {
+          return
+        }
+        configs.push({
+          warehouseId: item.warehouseId,
+          warehouseName: item.warehouseName,
+          safeQtyMin: item.safeQtyMin !== undefined && item.safeQtyMin !== null ? Number(item.safeQtyMin) : 0,
+          safeQtyMax: item.safeQtyMax !== undefined && item.safeQtyMax !== null ? Number(item.safeQtyMax) : 0
+        })
+      })
+      return configs
+    },
+    normalizeStockConfigs() {
+      const stockConfigs = []
+      for (const item of this.form.stockConfigs || []) {
+        const safeQtyMin = item.safeQtyMin === undefined || item.safeQtyMin === null || item.safeQtyMin === "" ? 0 : item.safeQtyMin
+        const safeQtyMax = item.safeQtyMax === undefined || item.safeQtyMax === null || item.safeQtyMax === "" ? 0 : item.safeQtyMax
+        if (!hasNonNegativeNumber(safeQtyMin)) {
+          this.$modal.msgError(`仓库【${item.warehouseName}】的安全下限必须为大于等于 0 的数字`)
+          return null
+        }
+        if (!hasNonNegativeNumber(safeQtyMax)) {
+          this.$modal.msgError(`仓库【${item.warehouseName}】的安全上限必须为大于等于 0 的数字`)
+          return null
+        }
+        const normalizedSafeQtyMin = normalizeFixedNumber(safeQtyMin, 3)
+        const normalizedSafeQtyMax = normalizeFixedNumber(safeQtyMax, 3)
+        if (normalizedSafeQtyMax > 0 && normalizedSafeQtyMax < normalizedSafeQtyMin) {
+          this.$modal.msgError(`仓库【${item.warehouseName}】的安全上限不能小于安全下限`)
+          return null
+        }
+        stockConfigs.push({
+          warehouseId: item.warehouseId,
+          warehouseName: item.warehouseName,
+          safeQtyMin: normalizedSafeQtyMin,
+          safeQtyMax: normalizedSafeQtyMax
+        })
+      }
+      return stockConfigs
+    },
+    getList() {
+      this.loading = true
+      listProduct(this.queryParams).then(response => {
+        this.productList = response.rows || []
+        this.total = response.total || 0
+        this.loading = false
+      }).catch(() => {
+        this.loading = false
+      })
+    },
+    cancel() {
+      this.open = false
+      this.reset()
+    },
+    reset() {
+      this.form = this.createDefaultForm()
       this.resetForm("form")
     },
     handleQuery() {
@@ -261,14 +385,21 @@ export default {
     },
     handleAdd() {
       this.reset()
-      this.open = true
-      this.title = "新增商品"
+      this.ensureWarehouseOptions().then(() => {
+        this.form.stockConfigs = this.buildStockConfigs()
+        this.open = true
+        this.title = "新增商品"
+      })
     },
     handleUpdate(row) {
       this.reset()
-      const productId = row.productId || this.ids
-      getProduct(productId).then(response => {
-        this.form = response.data
+      const productId = row.productId || this.ids[0]
+      Promise.all([
+        this.ensureWarehouseOptions(),
+        getProduct(productId)
+      ]).then(([, response]) => {
+        this.form = Object.assign(this.createDefaultForm(), response.data || {})
+        this.form.stockConfigs = this.buildStockConfigs((response.data && response.data.stockConfigs) || [])
         this.open = true
         this.title = "修改商品"
       })
@@ -276,30 +407,41 @@ export default {
     submitForm() {
       const barcode = this.form.barcode === undefined || this.form.barcode === null ? "" : String(this.form.barcode)
       if (!/^\d*$/.test(barcode)) {
-        this.$modal.msgError("\u6761\u7801\u53ea\u80fd\u8f93\u5165\u6570\u5b57")
+        this.$modal.msgError("条码只能输入数字")
         return
       }
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.productId !== undefined) {
-            updateProduct(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addProduct(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
+      const priceFields = [
+        { key: "costPrice", label: "采购价" },
+        { key: "wholesalePrice", label: "批发价" },
+        { key: "retailPrice", label: "零售价" }
+      ]
+      for (const field of priceFields) {
+        if (!hasNonNegativeNumber(this.form[field.key])) {
+          this.$modal.msgError(`${field.label}必须为大于等于 0 的数字`)
+          return
         }
+        this.form[field.key] = normalizeFixedNumber(this.form[field.key], 2)
+      }
+      const stockConfigs = this.normalizeStockConfigs()
+      if (!stockConfigs) {
+        return
+      }
+      this.form.stockConfigs = stockConfigs
+      this.$refs.form.validate(valid => {
+        if (!valid) {
+          return
+        }
+        const request = this.form.productId !== undefined ? updateProduct(this.form) : addProduct(this.form)
+        request.then(() => {
+          this.$modal.msgSuccess(this.form.productId !== undefined ? "修改成功" : "新增成功")
+          this.open = false
+          this.getList()
+        })
       })
     },
     handleDelete(row) {
       const productIds = row.productId || this.ids
-      this.$modal.confirm('是否确认删除商品编号为"' + productIds + '"的数据项？').then(function() {
+      this.$modal.confirm(`是否确认删除商品编号为 "${productIds}" 的数据项？`).then(() => {
         return delProduct(productIds)
       }).then(() => {
         this.getList()
@@ -307,10 +449,30 @@ export default {
       }).catch(() => {})
     },
     handleExport() {
-      this.download('pet/product/export', {
+      this.download("pet/product/export", {
         ...this.queryParams
       }, `product_${new Date().getTime()}.xlsx`)
     }
   }
 }
 </script>
+
+<style scoped>
+.stock-config__tip {
+  margin-bottom: 10px;
+  color: #6b7a70;
+  line-height: 1.6;
+}
+
+.stock-config__table {
+  width: 100%;
+}
+
+.stock-config__empty {
+  padding: 12px 14px;
+  border: 1px dashed #d7e2db;
+  border-radius: 6px;
+  color: #7f8f85;
+  background: #fafcfb;
+}
+</style>

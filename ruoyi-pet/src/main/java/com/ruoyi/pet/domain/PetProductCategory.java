@@ -5,7 +5,9 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.TreeEntity;
 import com.ruoyi.common.xss.Xss;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -54,6 +56,20 @@ public class PetProductCategory extends TreeEntity
     public void setStatus(String status)
     {
         this.status = status;
+    }
+
+    @Override
+    @NotNull(message = "显示排序不能为空")
+    @Min(value = 0, message = "显示排序不能小于0")
+    public Integer getOrderNum()
+    {
+        return super.getOrderNum();
+    }
+
+    @Override
+    public void setOrderNum(Integer orderNum)
+    {
+        super.setOrderNum(orderNum);
     }
 
     @Override

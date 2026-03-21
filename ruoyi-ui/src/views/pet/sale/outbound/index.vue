@@ -210,6 +210,7 @@
 <script>
 import { listSaleOutbound, getSaleOutbound, delSaleOutbound, addSaleOutbound, updateSaleOutbound, executeSaleOutbound } from "@/api/pet/saleOutbound"
 import { listSaleOrder, getSaleOrder } from "@/api/pet/saleOrder"
+import { getPositiveQuantityError, hasNonNegativeNumber, hasPositiveNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetSaleOutbound",
@@ -442,7 +443,7 @@ export default {
         return
       }
       this.$refs["form"].validate(valid => {
-        if (!valid) {
+        if (!valid || !this.validateItems()) {
           return
         }
         this.recalculateForm()
@@ -461,7 +462,7 @@ export default {
         return
       }
       this.$refs["form"].validate(valid => {
-        if (!valid) {
+        if (!valid || !this.validateItems()) {
           return
         }
         this.recalculateForm()
@@ -499,22 +500,45 @@ export default {
         ...this.addDateRange(this.queryParams, this.daterangeOutboundDate, "OutboundDate")
       }, `sale_outbound_${new Date().getTime()}.xlsx`)
     },
+    validateItems() {
+      if (!this.form.itemList || this.form.itemList.length === 0) {
+        this.$modal.msgError("请至少保留一条有效的销售出库明细")
+        return false
+      }
+      for (const [index, item] of (this.form.itemList || []).entries()) {
+        const rowNo = item.lineNo || index + 1
+        if (!item.productId) {
+          this.$modal.msgError(`第${rowNo}行未选择商品`)
+          return false
+        }
+        const qtyError = getPositiveQuantityError(item.qty, `第${rowNo}行出库数量`)
+        if (qtyError) {
+          this.$modal.msgError(qtyError)
+          return false
+        }
+        if (!hasNonNegativeNumber(item.unitPrice)) {
+          this.$modal.msgError(`第${rowNo}行单价必须为大于等于0的数字`)
+          return false
+        }
+      }
+      return true
+    },
     recalculateForm() {
       let totalQty = 0
       let totalAmount = 0
       ;(this.form.itemList || []).forEach((item, index) => {
         item.lineNo = index + 1
-        item.qty = item.qty === undefined || item.qty === null ? 0 : item.qty
-        item.unitPrice = item.unitPrice === undefined || item.unitPrice === null ? 0 : item.unitPrice
-        item.lineAmount = Number((Number(item.qty) * Number(item.unitPrice)).toFixed(2))
-        totalQty += Number(item.qty || 0)
-        totalAmount += Number(item.lineAmount || 0)
+        item.qty = normalizeFixedNumber(item.qty, 3)
+        item.unitPrice = normalizeFixedNumber(item.unitPrice, 2)
+        item.lineAmount = normalizeFixedNumber(item.qty * item.unitPrice, 2)
+        totalQty += item.qty
+        totalAmount += item.lineAmount
       })
-      this.form.totalQty = Number(totalQty.toFixed(3))
-      this.form.totalAmount = Number(totalAmount.toFixed(2))
+      this.form.totalQty = normalizeFixedNumber(totalQty, 3)
+      this.form.totalAmount = normalizeFixedNumber(totalAmount, 2)
     },
     hasValidItems() {
-      return (this.form.itemList || []).some(item => Number(item.qty || 0) > 0)
+      return (this.form.itemList || []).some(item => hasPositiveNumber(item.qty))
     },
     canEdit(row) {
       return row.status === "draft"

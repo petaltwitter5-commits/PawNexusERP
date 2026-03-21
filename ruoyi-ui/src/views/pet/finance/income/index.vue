@@ -136,6 +136,7 @@
 
 <script>
 import { listIncome, getIncome, addIncome, updateIncome, delIncome } from "@/api/pet/income"
+import { hasPositiveNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetFinanceIncome",
@@ -236,6 +237,12 @@ export default {
       })
     },
     submitForm() {
+      if (!hasPositiveNumber(this.form.amount)) {
+        this.$refs["form"].validateField("amount")
+        this.$modal.msgError("收入金额必须大于0")
+        return
+      }
+      this.form.amount = normalizeFixedNumber(this.form.amount, 2)
       this.$refs["form"].validate(valid => {
         if (!valid) {
           return

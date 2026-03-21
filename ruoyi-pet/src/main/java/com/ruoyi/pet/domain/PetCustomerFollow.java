@@ -9,6 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.xss.Xss;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public class PetCustomerFollow extends BaseEntity
@@ -18,13 +19,14 @@ public class PetCustomerFollow extends BaseEntity
     private Long followId;
 
     @NotNull(message = "客户ID不能为空")
+    @Positive(message = "客户ID必须为正整数")
     private Long customerId;
 
     @Excel(name = "客户名称")
     private String customerName;
 
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "跟进时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
+    @Excel(name = "跟进时间", width = 20, dateFormat = "yyyy-MM-dd HH:mm")
     @NotNull(message = "跟进时间不能为空")
     private Date followDate;
 
@@ -34,8 +36,8 @@ public class PetCustomerFollow extends BaseEntity
     @Excel(name = "跟进内容")
     private String content;
 
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "下次跟进时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
+    @Excel(name = "下次跟进时间", width = 20, dateFormat = "yyyy-MM-dd HH:mm")
     private Date nextFollowTime;
 
     private Long ownerId;

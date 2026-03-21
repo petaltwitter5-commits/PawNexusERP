@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.exception.file.FileException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.file.FileUploadUtils;
 import com.ruoyi.common.utils.file.FileUtils;
@@ -88,9 +89,15 @@ public class CommonController
             ajax.put("originalFilename", file.getOriginalFilename());
             return ajax;
         }
+        catch (FileException e)
+        {
+            log.warn("上传文件校验失败", e);
+            return AjaxResult.error(e.getMessage());
+        }
         catch (Exception e)
         {
-            return AjaxResult.error(e.getMessage());
+            log.error("上传文件失败", e);
+            return AjaxResult.error("上传文件失败，请检查文件大小、格式后重试");
         }
     }
 
@@ -125,9 +132,15 @@ public class CommonController
             ajax.put("originalFilenames", StringUtils.join(originalFilenames, FILE_DELIMITER));
             return ajax;
         }
+        catch (FileException e)
+        {
+            log.warn("批量上传文件校验失败", e);
+            return AjaxResult.error(e.getMessage());
+        }
         catch (Exception e)
         {
-            return AjaxResult.error(e.getMessage());
+            log.error("批量上传文件失败", e);
+            return AjaxResult.error("上传文件失败，请检查文件大小、格式后重试");
         }
     }
 

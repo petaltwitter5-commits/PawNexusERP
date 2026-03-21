@@ -30,7 +30,8 @@
         <el-date-picker
           v-model="daterangeBusinessTime"
           style="width: 260px"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          format="yyyy-MM-dd HH:mm"
+          value-format="yyyy-MM-dd HH:mm"
           type="datetimerange"
           range-separator="-"
           start-placeholder="开始时间"
@@ -141,7 +142,7 @@ export default {
     },
     getList() {
       this.loading = true
-      listStockTxn(this.addDateRange(this.queryParams, this.daterangeBusinessTime, "BusinessTime")).then(response => {
+      listStockTxn(this.addDateRange(this.queryParams, this.normalizeBusinessTimeRange(), "BusinessTime")).then(response => {
         this.stockTxnList = response.rows || []
         this.total = response.total || 0
         this.loading = false
@@ -160,8 +161,18 @@ export default {
     },
     handleExport() {
       this.download('pet/stockTxn/export', {
-        ...this.addDateRange(this.queryParams, this.daterangeBusinessTime, "BusinessTime")
+        ...this.addDateRange(this.queryParams, this.normalizeBusinessTimeRange(), "BusinessTime")
       }, `inventory_flow_${new Date().getTime()}.xlsx`)
+    },
+    normalizeBusinessTimeRange() {
+      if (!Array.isArray(this.daterangeBusinessTime) || this.daterangeBusinessTime.length !== 2) {
+        return []
+      }
+      const [beginTime, endTime] = this.daterangeBusinessTime
+      return [
+        beginTime ? `${beginTime}:00` : beginTime,
+        endTime ? `${endTime}:59` : endTime
+      ]
     },
     bizTypeLabel(value) {
       const match = this.bizTypeOptions.find(item => item.value === value)

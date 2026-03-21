@@ -5,7 +5,9 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class PetSaleExchange extends BaseEntity
 {
@@ -22,6 +24,7 @@ public class PetSaleExchange extends BaseEntity
     private String saleOrderNo;
 
     @NotNull(message = "客户ID不能为空")
+    @Positive(message = "客户ID必须为正整数")
     private Long customerId;
 
     @Excel(name = "客户名称")
@@ -89,8 +92,12 @@ public class PetSaleExchange extends BaseEntity
     public void setStatus(String status) { this.status = status; }
     public String getApprovalStatus() { return approvalStatus; }
     public void setApprovalStatus(String approvalStatus) { this.approvalStatus = approvalStatus; }
+    @NotNull(message = "退回金额不能为空")
+    @DecimalMin(value = "0.00", message = "退回金额不能小于0")
     public BigDecimal getReturnAmount() { return returnAmount; }
     public void setReturnAmount(BigDecimal returnAmount) { this.returnAmount = returnAmount; }
+    @NotNull(message = "换出金额不能为空")
+    @DecimalMin(value = "0.00", message = "换出金额不能小于0")
     public BigDecimal getExchangeAmount() { return exchangeAmount; }
     public void setExchangeAmount(BigDecimal exchangeAmount) { this.exchangeAmount = exchangeAmount; }
     public BigDecimal getDifferenceAmount() { return differenceAmount; }

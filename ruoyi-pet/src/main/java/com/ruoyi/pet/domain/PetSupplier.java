@@ -6,7 +6,9 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.xss.Xss;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -169,6 +171,8 @@ public class PetSupplier extends BaseEntity
         this.address = address;
     }
 
+    @NotNull(message = "信用额度不能为空")
+    @DecimalMin(value = "0.00", message = "信用额度不能小于0")
     public BigDecimal getCreditLimit()
     {
         return creditLimit;

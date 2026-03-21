@@ -141,6 +141,7 @@
 
 <script>
 import { listSaleExchange, getSaleExchange, addSaleExchange, updateSaleExchange, delSaleExchange, approveSaleExchange, rejectSaleExchange } from "@/api/pet/saleExchange"
+import { hasNonNegativeNumber, hasPositiveInteger, normalizeFixedNumber, normalizeNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetSaleExchange",
@@ -242,6 +243,22 @@ export default {
       })
     },
     submitForm() {
+      if (!hasPositiveInteger(this.form.customerId)) {
+        this.$refs["form"].validateField("customerId")
+        this.$modal.msgError("客户ID必须为正整数")
+        return
+      }
+      if (!hasNonNegativeNumber(this.form.returnAmount)) {
+        this.$modal.msgError("退回金额必须为大于等于0的数字")
+        return
+      }
+      if (!hasNonNegativeNumber(this.form.exchangeAmount)) {
+        this.$modal.msgError("换出金额必须为大于等于0的数字")
+        return
+      }
+      this.form.customerId = normalizeNumber(this.form.customerId)
+      this.form.returnAmount = normalizeFixedNumber(this.form.returnAmount, 2)
+      this.form.exchangeAmount = normalizeFixedNumber(this.form.exchangeAmount, 2)
       this.$refs["form"].validate(valid => {
         if (!valid) {
           return
@@ -286,9 +303,11 @@ export default {
       }, `sale_exchange_${new Date().getTime()}.xlsx`)
     },
     recalculateDifference() {
-      const returnAmount = Number(this.form.returnAmount || 0)
-      const exchangeAmount = Number(this.form.exchangeAmount || 0)
-      this.form.differenceAmount = Number((exchangeAmount - returnAmount).toFixed(2))
+      const returnAmount = normalizeFixedNumber(this.form.returnAmount, 2)
+      const exchangeAmount = normalizeFixedNumber(this.form.exchangeAmount, 2)
+      this.form.returnAmount = returnAmount
+      this.form.exchangeAmount = exchangeAmount
+      this.form.differenceAmount = normalizeFixedNumber(exchangeAmount - returnAmount, 2)
     },
     getModeLabel(value) {
       return {

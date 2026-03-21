@@ -192,6 +192,7 @@
 
 <script>
 import { listReceiptOrder, getReceiptOrder, addReceiptOrder, updateReceiptOrder, delReceiptOrder, settleReceiptOrder } from "@/api/pet/receipt"
+import { hasPositiveInteger, hasPositiveNumber, normalizeFixedNumber } from "@/utils/petFormNumber"
 
 export default {
   name: "PetFinanceReceipt",
@@ -248,6 +249,10 @@ export default {
     }
   },
   created() {
+    this.rules.sourceId.unshift(
+      { validator: this.validatePositiveSourceId, trigger: "blur" },
+      { validator: this.validatePositiveSourceId, trigger: "change" }
+    )
     this.rules.amount.unshift(
       { validator: this.validatePositiveAmount, trigger: "blur" },
       { validator: this.validatePositiveAmount, trigger: "change" }
@@ -255,12 +260,23 @@ export default {
     this.getList()
   },
   methods: {
+    validatePositiveSourceId(rule, value, callback) {
+      if (value === undefined || value === null || value === "") {
+        callback()
+        return
+      }
+      if (!hasPositiveInteger(value)) {
+        callback(new Error("来源单据ID必须为正整数"))
+        return
+      }
+      callback()
+    },
     validatePositiveAmount(rule, value, callback) {
       if (value === undefined || value === null || value === "") {
         callback()
         return
       }
-      if (Number(value) <= 0) {
+      if (!hasPositiveNumber(value)) {
         callback(new Error("收款金额必须大于0"))
         return
       }
@@ -281,7 +297,7 @@ export default {
         receiptId: undefined,
         receiptNo: undefined,
         sourceType: "sale_order",
-        sourceId: this.$route.query.sourceId ? Number(this.$route.query.sourceId) : undefined,
+        sourceId: hasPositiveInteger(this.$route.query.sourceId) ? Number(this.$route.query.sourceId) : undefined,
         sourceNo: undefined,
         customerName: undefined,
         salespersonName: undefined,
@@ -323,11 +339,18 @@ export default {
       })
     },
     submitForm() {
-      if (this.form.amount === undefined || this.form.amount === null || Number(this.form.amount) <= 0) {
+      if (!hasPositiveInteger(this.form.sourceId)) {
+        this.$refs["form"].validateField("sourceId")
+        this.$modal.msgError("来源单据ID必须为正整数")
+        return
+      }
+      if (!hasPositiveNumber(this.form.amount)) {
         this.$refs["form"].validateField("amount")
         this.$modal.msgError("收款金额必须大于0")
         return
       }
+      this.form.sourceId = Number(this.form.sourceId)
+      this.form.amount = normalizeFixedNumber(this.form.amount, 2)
       this.$refs["form"].validate(valid => {
         if (!valid) {
           return
