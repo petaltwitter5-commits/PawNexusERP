@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="销售单号" prop="orderNo">
         <el-input v-model="queryParams.orderNo" placeholder="请输入销售单号" clearable @keyup.enter.native="handleQuery" />
@@ -47,10 +47,10 @@
         <el-card shadow="never">
           <div slot="header">审批状态分布</div>
           <el-table :data="approvalSummary" size="mini" max-height="320">
-            <el-table-column label="审批状态" prop="label" min-width="120" />
-            <el-table-column label="订单数" prop="count" width="100" align="center" />
-            <el-table-column label="金额" prop="amount" width="140" align="center" />
-            <el-table-column label="应收" prop="receivable" width="140" align="center" />
+            <el-table-column label="审批状态" prop="label" min-width="80" />
+            <el-table-column label="订单数" prop="count" min-width="75" align="center" />
+            <el-table-column label="金额" prop="amount" min-width="90" align="center" />
+            <el-table-column label="应收" prop="receivable" min-width="90" align="center" />
           </el-table>
         </el-card>
       </el-col>
@@ -58,10 +58,10 @@
         <el-card shadow="never">
           <div slot="header">客户销售TOP10</div>
           <el-table :data="customerTop" size="mini" max-height="320">
-            <el-table-column label="客户名称" prop="customerName" min-width="140" :show-overflow-tooltip="true" />
-            <el-table-column label="订单数" prop="count" width="100" align="center" />
-            <el-table-column label="销售金额" prop="amount" width="140" align="center" />
-            <el-table-column label="应收金额" prop="receivable" width="140" align="center" />
+            <el-table-column label="客户名称" prop="customerName" min-width="90" :show-overflow-tooltip="true" />
+            <el-table-column label="订单数" prop="count" min-width="75" align="center" />
+            <el-table-column label="销售金额" prop="amount" min-width="90" align="center" />
+            <el-table-column label="应收金额" prop="receivable" min-width="90" align="center" />
           </el-table>
         </el-card>
       </el-col>
@@ -76,29 +76,29 @@
     </el-row>
 
     <el-table v-loading="loading" :data="detailList">
-      <el-table-column label="销售单号" align="center" prop="orderNo" width="180" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="订单日期" align="center" prop="orderDate" width="120">
+      <el-table-column label="销售单号" align="center" prop="orderNo" min-width="100" />
+      <el-table-column label="客户名称" align="center" prop="customerName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="订单日期" align="center" prop="orderDate" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="合计数量" align="center" prop="totalQty" width="110" />
-      <el-table-column label="销售金额" align="center" prop="totalAmount" width="120" />
-      <el-table-column label="应收金额" align="center" prop="receivableAmount" width="120" />
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" width="110">
+      <el-table-column label="合计数量" align="center" prop="totalQty" min-width="80" />
+      <el-table-column label="销售金额" align="center" prop="totalAmount" min-width="80" />
+      <el-table-column label="应收金额" align="center" prop="receivableAmount" min-width="80" />
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{
             approvalLabel(scope.row.approvalStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="单据状态" align="center" prop="status" width="110">
+      <el-table-column label="单据状态" align="center" prop="status" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="statusTagType(scope.row.status)">{{
             statusLabel(scope.row.status) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="出库状态" align="center" prop="outboundStatus" width="110">
+      <el-table-column label="出库状态" align="center" prop="outboundStatus" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="outboundTagType(scope.row.outboundStatus)">{{
             outboundLabel(scope.row.outboundStatus) }}</el-tag>

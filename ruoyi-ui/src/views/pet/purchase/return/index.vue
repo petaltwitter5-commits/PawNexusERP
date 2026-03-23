@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="退货单号" prop="returnNo">
         <el-input v-model="queryParams.returnNo" placeholder="请输入退货单号" clearable @keyup.enter.native="handleQuery" />
@@ -55,39 +55,39 @@
 
     <el-table v-loading="loading" :data="purchaseReturnList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="退货单ID" align="center" prop="returnId" width="100" />
-      <el-table-column label="退货单号" align="center" prop="returnNo" width="180" />
-      <el-table-column label="采购单号" align="center" prop="purchaseOrderNo" width="180" />
-      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="退货仓库" align="center" prop="warehouseName" width="140" />
-      <el-table-column label="退货日期" align="center" prop="returnDate" width="120">
+      <el-table-column label="退货单ID" align="center" prop="returnId" min-width="75" />
+      <el-table-column label="退货单号" align="center" prop="returnNo" min-width="90" />
+      <el-table-column label="采购单号" align="center" prop="purchaseOrderNo" min-width="90" />
+      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="80" :show-overflow-tooltip="true" />
+      <el-table-column label="退货仓库" align="center" prop="warehouseName" min-width="80" />
+      <el-table-column label="退货日期" align="center" prop="returnDate" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.returnDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="合计数量" align="center" prop="totalQty" width="110" />
-      <el-table-column label="退货金额" align="center" prop="totalAmount" width="120" />
-      <el-table-column label="单据状态" align="center" prop="status" width="110">
+      <el-table-column label="合计数量" align="center" prop="totalQty" min-width="80" />
+      <el-table-column label="退货金额" align="center" prop="totalAmount" min-width="80" />
+      <el-table-column label="单据状态" align="center" prop="status" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="statusTagType(scope.row.status)">{{ getOptionLabel(statusOptions, scope.row.status) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" width="110">
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{ getOptionLabel(approvalOptions, scope.row.approvalStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="审核时间" align="center" prop="reviewTime" width="180">
+      <el-table-column label="审核时间" align="center" prop="reviewTime" min-width="80">
         <template slot-scope="scope">
           <span>{{ scope.row.reviewTime ? parseTime(scope.row.reviewTime) : '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" prop="createTime" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="340">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="160">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-view" @click="handleDetail(scope.row)" v-hasPermi="['pet:purchaseReturn:query']">详情</el-button>
           <el-button v-if="canEdit(scope.row)" size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['pet:purchaseReturn:edit']">修改</el-button>
@@ -157,31 +157,31 @@
 
         <el-divider content-position="center">采购退货明细</el-divider>
         <el-table :data="form.itemList" border size="mini">
-          <el-table-column label="序号" align="center" width="60">
+          <el-table-column label="序号" align="center" min-width="70">
             <template slot-scope="scope">
               <span>{{ scope.row.lineNo || scope.$index + 1 }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="商品编码" prop="productCode" min-width="140" />
-          <el-table-column label="商品名称" prop="productName" min-width="160" :show-overflow-tooltip="true" />
-          <el-table-column label="规格" prop="specModel" min-width="120" :show-overflow-tooltip="true" />
-          <el-table-column label="单位" prop="unit" width="80" />
-          <el-table-column label="已入库" width="100">
+          <el-table-column label="商品编码" prop="productCode" min-width="90" />
+          <el-table-column label="商品名称" prop="productName" min-width="90" :show-overflow-tooltip="true" />
+          <el-table-column label="规格" prop="specModel" min-width="80" :show-overflow-tooltip="true" />
+          <el-table-column label="单位" prop="unit" min-width="70" />
+          <el-table-column label="已入库" min-width="75">
             <template slot-scope="scope">
               <span>{{ formatAmount(scope.row.sourceReceivedQty, 3) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="已退货" width="100">
+          <el-table-column label="已退货" min-width="75">
             <template slot-scope="scope">
               <span>{{ formatAmount(scope.row.sourceReturnedQty, 3) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="剩余可退" width="110">
+          <el-table-column label="剩余可退" min-width="80">
             <template slot-scope="scope">
               <span>{{ formatAmount(scope.row.remainingQty, 3) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="本次退货数量" width="150">
+          <el-table-column label="本次退货数量" min-width="90">
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.qty"
@@ -195,22 +195,22 @@
               />
             </template>
           </el-table-column>
-          <el-table-column label="采购单价" width="120">
+          <el-table-column label="采购单价" min-width="80">
             <template slot-scope="scope">
               <span>{{ formatAmount(scope.row.unitPrice) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="行金额" width="120">
+          <el-table-column label="行金额" min-width="80">
             <template slot-scope="scope">
               <span>{{ formatAmount(scope.row.lineAmount) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="退货原因" min-width="180">
+          <el-table-column label="退货原因" min-width="100">
             <template slot-scope="scope">
               <el-input v-model="scope.row.reason" :disabled="formReadonly" placeholder="如包装破损、临期换货" />
             </template>
           </el-table-column>
-          <el-table-column label="备注" min-width="160">
+          <el-table-column label="备注" min-width="90">
             <template slot-scope="scope">
               <el-input v-model="scope.row.remark" :disabled="formReadonly" placeholder="明细备注" />
             </template>

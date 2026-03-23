@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="仓库" prop="warehouseId">
         <el-select v-model="queryParams.warehouseId" clearable filterable placeholder="请选择仓库" style="width: 180px">
@@ -47,26 +47,26 @@
     </el-row>
 
     <el-table v-loading="loading" :data="alertList">
-      <el-table-column label="仓库" align="center" prop="warehouseName" min-width="130" />
-      <el-table-column label="商品编码" align="center" prop="productCode" width="140" />
-      <el-table-column label="商品名称" align="center" prop="productName" min-width="180" :show-overflow-tooltip="true" />
-      <el-table-column label="品牌" align="center" prop="brand" width="110" />
-      <el-table-column label="规格" align="center" prop="specModel" min-width="120" :show-overflow-tooltip="true" />
-      <el-table-column label="可用库存" align="center" prop="availableQty" width="110" />
-      <el-table-column label="下限" align="center" prop="safeQtyMin" width="90" />
-      <el-table-column label="上限" align="center" prop="safeQtyMax" width="90" />
-      <el-table-column label="预警类型" align="center" width="100">
+      <el-table-column label="仓库" align="center" prop="warehouseName" min-width="90" />
+      <el-table-column label="商品编码" align="center" prop="productCode" min-width="90" />
+      <el-table-column label="商品名称" align="center" prop="productName" min-width="100" :show-overflow-tooltip="true" />
+      <el-table-column label="品牌" align="center" prop="brand" min-width="80" />
+      <el-table-column label="规格" align="center" prop="specModel" min-width="80" :show-overflow-tooltip="true" />
+      <el-table-column label="可用库存" align="center" prop="availableQty" min-width="80" />
+      <el-table-column label="下限" align="center" prop="safeQtyMin" min-width="75" />
+      <el-table-column label="上限" align="center" prop="safeQtyMax" min-width="75" />
+      <el-table-column label="预警类型" align="center" min-width="75">
         <template slot-scope="scope">
           <el-tag size="mini" :type="warningTagType(scope.row)">{{ warningLabel(scope.row) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="建议处理" align="center" min-width="220">
+      <el-table-column label="建议处理" align="center" min-width="110">
         <template slot-scope="scope">
           <span v-if="resolveWarningType(scope.row) === 'shortage'">建议补货或调拨调入</span>
           <span v-else>建议促销出清或调拨调出</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="160">
+      <el-table-column label="操作" align="center" min-width="150">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-truck" @click="handleProcess(scope.row)">去处理</el-button>
         </template>

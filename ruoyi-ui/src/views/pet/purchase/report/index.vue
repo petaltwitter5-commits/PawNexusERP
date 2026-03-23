@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="采购单号" prop="orderNo">
         <el-input v-model="queryParams.orderNo" placeholder="请输入采购单号" clearable @keyup.enter.native="handleQuery" />
@@ -53,10 +53,10 @@
         <el-card shadow="never">
           <div slot="header">审批状态分布</div>
           <el-table :data="approvalSummary" size="mini" max-height="320">
-            <el-table-column label="审批状态" prop="label" min-width="120" />
-            <el-table-column label="订单数" prop="count" width="100" align="center" />
-            <el-table-column label="采购金额" prop="amount" width="140" align="center" />
-            <el-table-column label="已付金额" prop="paid" width="140" align="center" />
+            <el-table-column label="审批状态" prop="label" min-width="80" />
+            <el-table-column label="订单数" prop="count" min-width="75" align="center" />
+            <el-table-column label="采购金额" prop="amount" min-width="90" align="center" />
+            <el-table-column label="已付金额" prop="paid" min-width="90" align="center" />
           </el-table>
         </el-card>
       </el-col>
@@ -64,10 +64,10 @@
         <el-card shadow="never">
           <div slot="header">供应商采购TOP10</div>
           <el-table :data="supplierTop" size="mini" max-height="320">
-            <el-table-column label="供应商" prop="supplierName" min-width="140" :show-overflow-tooltip="true" />
-            <el-table-column label="订单数" prop="count" width="100" align="center" />
-            <el-table-column label="采购金额" prop="amount" width="140" align="center" />
-            <el-table-column label="已付金额" prop="paid" width="140" align="center" />
+            <el-table-column label="供应商" prop="supplierName" min-width="90" :show-overflow-tooltip="true" />
+            <el-table-column label="订单数" prop="count" min-width="75" align="center" />
+            <el-table-column label="采购金额" prop="amount" min-width="90" align="center" />
+            <el-table-column label="已付金额" prop="paid" min-width="90" align="center" />
           </el-table>
         </el-card>
       </el-col>
@@ -81,23 +81,23 @@
     </el-row>
 
     <el-table v-loading="loading" :data="detailList">
-      <el-table-column label="采购单号" align="center" prop="orderNo" width="180" />
-      <el-table-column label="供应商" align="center" prop="supplierName" min-width="170" :show-overflow-tooltip="true" />
-      <el-table-column label="订单日期" align="center" prop="orderDate" width="120">
+      <el-table-column label="采购单号" align="center" prop="orderNo" min-width="100" />
+      <el-table-column label="供应商" align="center" prop="supplierName" min-width="100" :show-overflow-tooltip="true" />
+      <el-table-column label="订单日期" align="center" prop="orderDate" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="合计数量" align="center" prop="totalQty" width="110" />
-      <el-table-column label="采购金额" align="center" prop="totalAmount" width="120" />
-      <el-table-column label="已付金额" align="center" prop="paidAmount" width="120" />
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" width="110">
+      <el-table-column label="合计数量" align="center" prop="totalQty" min-width="80" />
+      <el-table-column label="采购金额" align="center" prop="totalAmount" min-width="80" />
+      <el-table-column label="已付金额" align="center" prop="paidAmount" min-width="80" />
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{ approvalLabel(scope.row.approvalStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="入库状态" align="center" prop="receiptStatus" width="110" />
-      <el-table-column label="单据状态" align="center" prop="status" width="110" />
+      <el-table-column label="入库状态" align="center" prop="receiptStatus" min-width="80" />
+      <el-table-column label="单据状态" align="center" prop="status" min-width="80" />
     </el-table>
 
     <pagination

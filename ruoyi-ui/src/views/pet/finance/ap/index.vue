@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="应付单号" prop="billNo">
         <el-input v-model="queryParams.billNo" placeholder="请输入应付单号" clearable @keyup.enter.native="handleQuery" />
@@ -40,29 +40,29 @@
     </el-row>
 
     <el-table v-loading="loading" :data="apBillList">
-      <el-table-column label="应付单ID" align="center" prop="billId" width="100" />
-      <el-table-column label="应付单号" align="center" prop="billNo" width="180" />
-      <el-table-column label="来源单号" align="center" prop="sourceNo" width="180" />
-      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="业务日期" align="center" prop="billDate" width="120">
+      <el-table-column label="应付单ID" align="center" prop="billId" min-width="75" />
+      <el-table-column label="应付单号" align="center" prop="billNo" min-width="100" />
+      <el-table-column label="来源单号" align="center" prop="sourceNo" min-width="100" />
+      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="业务日期" align="center" prop="billDate" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="到期日期" align="center" prop="dueDate" width="120">
+      <el-table-column label="到期日期" align="center" prop="dueDate" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.dueDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="原始金额" align="center" prop="originalAmount" width="120" />
-      <el-table-column label="已核销" align="center" prop="settledAmount" width="120" />
-      <el-table-column label="未核销" align="center" prop="balanceAmount" width="120" />
-      <el-table-column label="状态" align="center" prop="status" width="110">
+      <el-table-column label="原始金额" align="center" prop="originalAmount" min-width="80" />
+      <el-table-column label="已核销" align="center" prop="settledAmount" min-width="80" />
+      <el-table-column label="未核销" align="center" prop="balanceAmount" min-width="80" />
+      <el-table-column label="状态" align="center" prop="status" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="statusTagType(scope.row.status)">{{ getStatusLabel(scope.row.status) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="220">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="160">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-view" @click="handleDetail(scope.row)" v-hasPermi="['pet:ap:query']">详情</el-button>
           <el-button v-if="canCreatePayment(scope.row)" size="mini" type="text" icon="el-icon-wallet" @click="handleCreatePayment(scope.row)" v-hasPermi="['pet:payment:add']">去付款</el-button>

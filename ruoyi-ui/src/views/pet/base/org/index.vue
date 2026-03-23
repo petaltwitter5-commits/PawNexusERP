@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container org-entry">
+  <div class="app-container pet-page org-entry">
     <el-card shadow="never" class="org-entry__head">
       <div slot="header">
         <span>组织架构</span>

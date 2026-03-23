@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="仓库" prop="warehouseId">
         <el-select v-model="queryParams.warehouseId" clearable filterable placeholder="请选择仓库" style="width: 180px">
@@ -57,26 +57,26 @@
     </el-row>
 
     <el-table v-loading="loading" :data="stockList">
-      <el-table-column label="仓库编码" align="center" prop="warehouseCode" width="120" />
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" width="140" />
-      <el-table-column label="商品编码" align="center" prop="productCode" width="140" />
-      <el-table-column label="商品名称" align="center" prop="productName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="分类" align="center" prop="categoryName" width="130" :show-overflow-tooltip="true" />
-      <el-table-column label="品牌" align="center" prop="brand" width="110" />
-      <el-table-column label="规格" align="center" prop="specModel" width="130" :show-overflow-tooltip="true" />
-      <el-table-column label="单位" align="center" prop="unit" width="70" />
-      <el-table-column label="当前库存" align="center" prop="currentQty" width="110" />
-      <el-table-column label="锁定库存" align="center" prop="lockedQty" width="110" />
-      <el-table-column label="可用库存" align="center" prop="availableQty" width="110" />
-      <el-table-column label="安全下限" align="center" prop="safeQtyMin" width="110" />
-      <el-table-column label="安全上限" align="center" prop="safeQtyMax" width="110" />
-      <el-table-column label="平均成本" align="center" prop="avgCost" width="110" />
-      <el-table-column label="预警状态" align="center" width="110">
+      <el-table-column label="仓库编码" align="center" prop="warehouseCode" min-width="70" />
+      <el-table-column label="仓库名称" align="center" prop="warehouseName" min-width="80" />
+      <el-table-column label="商品编码" align="center" prop="productCode" min-width="80" />
+      <el-table-column label="商品名称" align="center" prop="productName" min-width="80" :show-overflow-tooltip="true" />
+      <el-table-column label="分类" align="center" prop="categoryName" min-width="80" :show-overflow-tooltip="true" />
+      <el-table-column label="品牌" align="center" prop="brand" min-width="70" />
+      <el-table-column label="规格" align="center" prop="specModel" min-width="80" :show-overflow-tooltip="true" />
+      <el-table-column label="单位" align="center" prop="unit" min-width="60" />
+      <el-table-column label="当前库存" align="center" prop="currentQty" min-width="70" />
+      <el-table-column label="锁定库存" align="center" prop="lockedQty" min-width="70" />
+      <el-table-column label="可用库存" align="center" prop="availableQty" min-width="70" />
+      <el-table-column label="安全下限" align="center" prop="safeQtyMin" min-width="70" />
+      <el-table-column label="安全上限" align="center" prop="safeQtyMax" min-width="70" />
+      <el-table-column label="平均成本" align="center" prop="avgCost" min-width="70" />
+      <el-table-column label="预警状态" align="center" min-width="70">
         <template slot-scope="scope">
           <el-tag size="mini" :type="warningTagType(scope.row)">{{ warningLabel(scope.row) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="最后异动" align="center" prop="lastTxnTime" width="180">
+      <el-table-column label="最后异动" align="center" prop="lastTxnTime" min-width="90">
         <template slot-scope="scope">
           <span>{{ scope.row.lastTxnTime ? parseTime(scope.row.lastTxnTime) : '-' }}</span>
         </template>
