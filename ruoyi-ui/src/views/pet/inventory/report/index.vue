@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="仓库" prop="warehouseId">
         <el-select v-model="queryParams.warehouseId" clearable filterable placeholder="请选择仓库" style="width: 180px">
@@ -50,11 +50,11 @@
         <el-card shadow="never">
           <div slot="header">按业务类型汇总</div>
           <el-table :data="bizTypeSummary" size="mini" max-height="320">
-            <el-table-column label="业务类型" prop="bizType" min-width="120" />
-            <el-table-column label="入库量" prop="inQty" width="110" align="center" />
-            <el-table-column label="出库量" prop="outQty" width="110" align="center" />
-            <el-table-column label="净变化" prop="netQty" width="110" align="center" />
-            <el-table-column label="金额" prop="amount" width="120" align="center" />
+            <el-table-column label="业务类型" prop="bizType" min-width="80" />
+            <el-table-column label="入库量" prop="inQty" min-width="80" align="center" />
+            <el-table-column label="出库量" prop="outQty" min-width="80" align="center" />
+            <el-table-column label="净变化" prop="netQty" min-width="80" align="center" />
+            <el-table-column label="金额" prop="amount" min-width="80" align="center" />
           </el-table>
         </el-card>
       </el-col>
@@ -62,10 +62,10 @@
         <el-card shadow="never">
           <div slot="header">TOP商品变动（按绝对值）</div>
           <el-table :data="topProductMovers" size="mini" max-height="320">
-            <el-table-column label="商品编码" prop="productCode" width="120" />
-            <el-table-column label="商品名称" prop="productName" min-width="130" :show-overflow-tooltip="true" />
-            <el-table-column label="变动总量" prop="changeQty" width="120" align="center" />
-            <el-table-column label="金额" prop="amount" width="120" align="center" />
+            <el-table-column label="商品编码" prop="productCode" min-width="80" />
+            <el-table-column label="商品名称" prop="productName" min-width="90" :show-overflow-tooltip="true" />
+            <el-table-column label="变动总量" prop="changeQty" min-width="80" align="center" />
+            <el-table-column label="金额" prop="amount" min-width="80" align="center" />
           </el-table>
         </el-card>
       </el-col>
@@ -79,25 +79,25 @@
     </el-row>
 
     <el-table v-loading="loading" :data="txnList">
-      <el-table-column label="业务时间" align="center" prop="businessTime" width="170">
+      <el-table-column label="业务时间" align="center" prop="businessTime" min-width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.businessTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="业务类型" align="center" prop="bizType" width="120" />
-      <el-table-column label="业务单号" align="center" prop="bizNo" width="180" />
-      <el-table-column label="仓库" align="center" prop="warehouseName" min-width="120" />
-      <el-table-column label="商品编码" align="center" prop="productCode" width="120" />
-      <el-table-column label="商品名称" align="center" prop="productName" min-width="140" :show-overflow-tooltip="true" />
-      <el-table-column label="方向" align="center" prop="direction" width="100">
+      <el-table-column label="业务类型" align="center" prop="bizType" min-width="80" />
+      <el-table-column label="业务单号" align="center" prop="bizNo" min-width="100" />
+      <el-table-column label="仓库" align="center" prop="warehouseName" min-width="80" />
+      <el-table-column label="商品编码" align="center" prop="productCode" min-width="80" />
+      <el-table-column label="商品名称" align="center" prop="productName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="方向" align="center" prop="direction" min-width="75">
         <template slot-scope="scope">
           <el-tag size="mini" :type="scope.row.direction === 'IN' ? 'success' : 'danger'">{{ scope.row.direction === 'IN' ? '入库' : '出库' }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="变动数量" align="center" prop="changeQty" width="110" />
-      <el-table-column label="变动后数量" align="center" prop="qtyAfter" width="110" />
-      <el-table-column label="金额" align="center" prop="amount" width="120" />
-      <el-table-column label="操作人" align="center" prop="operatorName" width="120" />
+      <el-table-column label="变动数量" align="center" prop="changeQty" min-width="80" />
+      <el-table-column label="变动后数量" align="center" prop="qtyAfter" min-width="80" />
+      <el-table-column label="金额" align="center" prop="amount" min-width="80" />
+      <el-table-column label="操作人" align="center" prop="operatorName" min-width="80" />
     </el-table>
 
     <pagination

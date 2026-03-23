@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="商品编码" prop="productCode">
         <el-input v-model="queryParams.productCode" placeholder="请输入商品编码" clearable @keyup.enter.native="handleQuery" />
@@ -50,27 +50,27 @@
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="商品ID" align="center" prop="productId" width="90" />
-      <el-table-column label="商品编码" align="center" prop="productCode" width="140" />
-      <el-table-column label="商品名称" align="center" prop="productName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="商品分类" align="center" prop="categoryName" width="140" :show-overflow-tooltip="true" />
-      <el-table-column label="规格型号" align="center" prop="specModel" width="140" :show-overflow-tooltip="true" />
-      <el-table-column label="计量单位" align="center" prop="unit" width="100" />
-      <el-table-column label="品牌" align="center" prop="brand" width="120" />
-      <el-table-column label="采购价" align="center" prop="costPrice" width="100" />
-      <el-table-column label="批发价" align="center" prop="wholesalePrice" width="100" />
-      <el-table-column label="零售价" align="center" prop="retailPrice" width="100" />
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      <el-table-column label="商品ID" align="center" prop="productId" min-width="75" />
+      <el-table-column label="商品编码" align="center" prop="productCode" min-width="90" />
+      <el-table-column label="商品名称" align="center" prop="productName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="商品分类" align="center" prop="categoryName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="规格型号" align="center" prop="specModel" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="计量单位" align="center" prop="unit" min-width="75" />
+      <el-table-column label="品牌" align="center" prop="brand" min-width="80" />
+      <el-table-column label="采购价" align="center" prop="costPrice" min-width="75" />
+      <el-table-column label="批发价" align="center" prop="wholesalePrice" min-width="75" />
+      <el-table-column label="零售价" align="center" prop="retailPrice" min-width="75" />
+      <el-table-column label="状态" align="center" prop="status" min-width="75">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" prop="createTime" min-width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="160">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="150">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['pet:product:edit']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['pet:product:remove']">删除</el-button>
@@ -152,8 +152,8 @@
                 按仓库设置安全上下限。安全下限用于低库存预警，安全上限用于超储预警；填 0 表示不启用对应预警。
               </div>
               <el-table v-if="form.stockConfigs && form.stockConfigs.length" :data="form.stockConfigs" size="small" border class="stock-config__table">
-                <el-table-column label="仓库" prop="warehouseName" min-width="180" />
-                <el-table-column label="安全下限" min-width="180">
+                <el-table-column label="仓库" prop="warehouseName" min-width="100" />
+                <el-table-column label="安全下限" min-width="100">
                   <template slot-scope="scope">
                     <el-input-number
                       v-model="scope.row.safeQtyMin"
@@ -165,7 +165,7 @@
                     />
                   </template>
                 </el-table-column>
-                <el-table-column label="安全上限" min-width="180">
+                <el-table-column label="安全上限" min-width="100">
                   <template slot-scope="scope">
                     <el-input-number
                       v-model="scope.row.safeQtyMax"

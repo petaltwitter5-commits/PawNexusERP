@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="业务类型" prop="bizType">
         <el-select v-model="queryParams.bizType" clearable placeholder="请选择业务类型" style="width: 170px">
@@ -52,37 +52,37 @@
     </el-row>
 
     <el-table v-loading="loading" :data="stockTxnList">
-      <el-table-column label="流水ID" align="center" prop="txnId" width="90" />
-      <el-table-column label="业务类型" align="center" prop="bizType" width="140">
+      <el-table-column label="流水ID" align="center" prop="txnId" min-width="60" />
+      <el-table-column label="业务类型" align="center" prop="bizType" min-width="75">
         <template slot-scope="scope">
           <el-tag size="mini" :type="bizTypeTagType(scope.row.bizType)">{{ bizTypeLabel(scope.row.bizType) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="业务单号" align="center" prop="bizNo" width="180" />
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" width="140" />
-      <el-table-column label="商品编码" align="center" prop="productCode" width="140" />
-      <el-table-column label="商品名称" align="center" prop="productName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="品牌" align="center" prop="brand" width="110" />
-      <el-table-column label="规格" align="center" prop="specModel" width="120" :show-overflow-tooltip="true" />
-      <el-table-column label="方向" align="center" prop="direction" width="90">
+      <el-table-column label="业务单号" align="center" prop="bizNo" min-width="90" />
+      <el-table-column label="仓库名称" align="center" prop="warehouseName" min-width="75" />
+      <el-table-column label="商品编码" align="center" prop="productCode" min-width="75" />
+      <el-table-column label="商品名称" align="center" prop="productName" min-width="75" :show-overflow-tooltip="true" />
+      <el-table-column label="品牌" align="center" prop="brand" min-width="70" />
+      <el-table-column label="规格" align="center" prop="specModel" min-width="70" :show-overflow-tooltip="true" />
+      <el-table-column label="方向" align="center" prop="direction" min-width="60">
         <template slot-scope="scope">
           <el-tag size="mini" :type="scope.row.direction === 'IN' ? 'success' : 'danger'">
             {{ scope.row.direction === 'IN' ? '入库' : '出库' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="变动数量" align="center" prop="changeQty" width="100" />
-      <el-table-column label="变动前" align="center" prop="qtyBefore" width="100" />
-      <el-table-column label="变动后" align="center" prop="qtyAfter" width="100" />
-      <el-table-column label="单位成本" align="center" prop="unitCost" width="100" />
-      <el-table-column label="金额" align="center" prop="amount" width="100" />
-      <el-table-column label="操作人" align="center" prop="operatorName" width="110" />
-      <el-table-column label="业务时间" align="center" prop="businessTime" width="180">
+      <el-table-column label="变动数量" align="center" prop="changeQty" min-width="60" />
+      <el-table-column label="变动前" align="center" prop="qtyBefore" min-width="60" />
+      <el-table-column label="变动后" align="center" prop="qtyAfter" min-width="60" />
+      <el-table-column label="单位成本" align="center" prop="unitCost" min-width="60" />
+      <el-table-column label="金额" align="center" prop="amount" min-width="60" />
+      <el-table-column label="操作人" align="center" prop="operatorName" min-width="70" />
+      <el-table-column label="业务时间" align="center" prop="businessTime" min-width="90">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.businessTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" min-width="180" :show-overflow-tooltip="true" />
+      <el-table-column label="备注" align="center" prop="remark" min-width="80" :show-overflow-tooltip="true" />
     </el-table>
 
     <pagination

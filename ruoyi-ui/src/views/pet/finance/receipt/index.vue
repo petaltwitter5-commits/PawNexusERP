@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="收款单号" prop="receiptNo">
         <el-input v-model="queryParams.receiptNo" placeholder="请输入收款单号" clearable @keyup.enter.native="handleQuery" />
@@ -50,25 +50,25 @@
 
     <el-table v-loading="loading" :data="receiptList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="收款单ID" align="center" prop="receiptId" width="100" />
-      <el-table-column label="收款单号" align="center" prop="receiptNo" width="180" />
-      <el-table-column label="来源类型" align="center" prop="sourceType" width="120" />
-      <el-table-column label="来源单号" align="center" prop="sourceNo" width="170" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="150" :show-overflow-tooltip="true" />
-      <el-table-column label="收款日期" align="center" prop="receiptDate" width="120">
+      <el-table-column label="收款单ID" align="center" prop="receiptId" min-width="75" />
+      <el-table-column label="收款单号" align="center" prop="receiptNo" min-width="100" />
+      <el-table-column label="来源类型" align="center" prop="sourceType" min-width="80" />
+      <el-table-column label="来源单号" align="center" prop="sourceNo" min-width="100" />
+      <el-table-column label="客户名称" align="center" prop="customerName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="收款日期" align="center" prop="receiptDate" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.receiptDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="收款方式" align="center" prop="payMethod" width="110" />
-      <el-table-column label="收款金额" align="center" prop="amount" width="110" />
-      <el-table-column label="已核销" align="center" prop="settledAmount" width="110" />
-      <el-table-column label="状态" align="center" prop="status" width="110">
+      <el-table-column label="收款方式" align="center" prop="payMethod" min-width="80" />
+      <el-table-column label="收款金额" align="center" prop="amount" min-width="80" />
+      <el-table-column label="已核销" align="center" prop="settledAmount" min-width="80" />
+      <el-table-column label="状态" align="center" prop="status" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="statusTagType(scope.row.status)">{{ getStatusLabel(scope.row.status) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="300">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="180">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-view" @click="handleDetail(scope.row)" v-hasPermi="['pet:receipt:query']">详情</el-button>
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['pet:receipt:edit']">修改</el-button>

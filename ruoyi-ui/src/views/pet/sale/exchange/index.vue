@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="换货单号" prop="exchangeNo">
         <el-input v-model="queryParams.exchangeNo" placeholder="请输入换货单号" clearable @keyup.enter.native="handleQuery" />
@@ -48,20 +48,20 @@
           <span>{{ getModeLabel(scope.row.exchangeMode) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="换货日期" align="center" prop="exchangeDate" width="120">
+      <el-table-column label="换货日期" align="center" prop="exchangeDate" min-width="80">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.exchangeDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="退回金额" align="center" prop="returnAmount" width="110" />
-      <el-table-column label="换出金额" align="center" prop="exchangeAmount" width="110" />
-      <el-table-column label="差价金额" align="center" prop="differenceAmount" width="110" />
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" width="110">
+      <el-table-column label="退回金额" align="center" prop="returnAmount" min-width="80" />
+      <el-table-column label="换出金额" align="center" prop="exchangeAmount" min-width="80" />
+      <el-table-column label="差价金额" align="center" prop="differenceAmount" min-width="80" />
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" min-width="80">
         <template slot-scope="scope">
           <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{ getApprovalLabel(scope.row.approvalStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="300">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="180">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['pet:saleExchange:edit']">修改</el-button>
           <el-button v-if="scope.row.approvalStatus === 'draft'" size="mini" type="text" icon="el-icon-circle-check" @click="handleApprove(scope.row)" v-hasPermi="['pet:saleExchange:approve']">通过</el-button>

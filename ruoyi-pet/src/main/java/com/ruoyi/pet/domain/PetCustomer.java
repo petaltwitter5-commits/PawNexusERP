@@ -26,7 +26,7 @@ public class PetCustomer extends BaseEntity {
     @Excel(name = "客户名称")
     private String customerName;
 
-    @Excel(name = "客户类型", readConverterExp = "NORMAL=普通客户,DEALER=经销客户,VIP=VIP客户")
+    @Excel(name = "客户类型", dictType = "pet_customer_type")
     private String customerType;
 
     @Excel(name = "联系人")

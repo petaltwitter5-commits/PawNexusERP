@@ -106,6 +106,70 @@
   }
 }
 
+.pet-page .el-table {
+  width: 100%;
+
+  .el-table__header,
+  .el-table__body,
+  .el-table__footer {
+    width: 100% !important;
+    table-layout: fixed;
+  }
+
+  .cell {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.5;
+    text-overflow: initial;
+  }
+
+  .el-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    height: auto;
+    min-height: 24px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  .fixed-width .cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 8px;
+  }
+
+  .fixed-width .el-button--mini,
+  .fixed-width .el-button--small,
+  .fixed-width .el-button--text,
+  .fixed-width .el-dropdown {
+    margin-left: 0;
+  }
+
+  .fixed-width .el-button--text span {
+    white-space: normal;
+  }
+
+  .el-button,
+  .el-link,
+  .el-dropdown-link {
+    white-space: normal;
+  }
+}
+
+.pet-page .el-table__header-wrapper,
+.pet-page .el-table__body-wrapper,
+.pet-page .el-table__fixed-header-wrapper,
+.pet-page .el-table__fixed-body-wrapper {
+  width: 100%;
+}
+
 /** 表单布局 **/
 .form-header {
   font-size: 15px;

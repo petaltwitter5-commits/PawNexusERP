@@ -1,5 +1,5 @@
 <template>
-  <div class="pet-dashboard app-container" v-loading="loading">
+  <div class="pet-dashboard app-container pet-page" v-loading="loading">
     <section class="block block-launch">
       <div class="block__head">
         <div>
@@ -89,24 +89,24 @@
           <p>按订单日期统计</p>
         </article>
         <article class="metric-card">
-          <span>当月销售订单</span>
-          <strong>{{ metrics.monthSaleOrderCount }}</strong>
-          <p>按订单日期累计</p>
-        </article>
-        <article class="metric-card">
           <span>当日入库数量</span>
           <strong>{{ formatQty(metrics.todayInboundQty) }}</strong>
-          <p>采购入库 + 销售退货</p>
-        </article>
-        <article class="metric-card">
-          <span>当月入库数量</span>
-          <strong>{{ formatQty(metrics.monthInboundQty) }}</strong>
           <p>采购入库 + 销售退货</p>
         </article>
         <article class="metric-card">
           <span>当日出库数量</span>
           <strong>{{ formatQty(metrics.todayOutboundQty) }}</strong>
           <p>销售出库 + 采购退货</p>
+        </article>
+        <article class="metric-card">
+          <span>当月销售订单</span>
+          <strong>{{ metrics.monthSaleOrderCount }}</strong>
+          <p>按订单日期累计</p>
+        </article>
+        <article class="metric-card">
+          <span>当月入库数量</span>
+          <strong>{{ formatQty(metrics.monthInboundQty) }}</strong>
+          <p>采购入库 + 销售退货</p>
         </article>
         <article class="metric-card">
           <span>当月出库数量</span>

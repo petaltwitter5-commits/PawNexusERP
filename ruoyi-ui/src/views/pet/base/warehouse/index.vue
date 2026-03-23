@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="仓库编码" prop="warehouseCode">
         <el-input v-model="queryParams.warehouseCode" placeholder="请输入仓库编码" clearable @keyup.enter.native="handleQuery" />
@@ -44,27 +44,27 @@
 
     <el-table v-loading="loading" :data="warehouseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="仓库ID" align="center" prop="warehouseId" width="90" />
-      <el-table-column label="仓库编码" align="center" prop="warehouseCode" width="140" />
-      <el-table-column label="仓库名称" align="center" prop="warehouseName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="仓库类型" align="center" prop="warehouseType" width="120">
+      <el-table-column label="仓库ID" align="center" prop="warehouseId" min-width="75" />
+      <el-table-column label="仓库编码" align="center" prop="warehouseCode" min-width="90" />
+      <el-table-column label="仓库名称" align="center" prop="warehouseName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="仓库类型" align="center" prop="warehouseType" min-width="80">
         <template slot-scope="scope">
           <span>{{ getOptionLabel(warehouseTypeOptions, scope.row.warehouseType) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="负责人" align="center" prop="managerName" width="120" />
-      <el-table-column label="联系电话" align="center" prop="phone" width="140" />
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      <el-table-column label="负责人" align="center" prop="managerName" min-width="80" />
+      <el-table-column label="联系电话" align="center" prop="phone" min-width="90" />
+      <el-table-column label="状态" align="center" prop="status" min-width="75">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" prop="createTime" min-width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="160">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="150">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['pet:warehouse:edit']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['pet:warehouse:remove']">删除</el-button>

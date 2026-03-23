@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="客户编码" prop="customerCode">
         <el-input v-model="queryParams.customerCode" placeholder="请输入客户编码" clearable
@@ -51,28 +51,28 @@
 
     <el-table v-loading="loading" :data="customerList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户ID" align="center" prop="customerId" width="90" />
-      <el-table-column label="客户编码" align="center" prop="customerCode" width="140" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="180" :show-overflow-tooltip="true" />
-      <el-table-column label="客户类型" align="center" prop="customerType" width="120">
+      <el-table-column label="客户ID" align="center" prop="customerId" min-width="75" />
+      <el-table-column label="客户编码" align="center" prop="customerCode" min-width="90" />
+      <el-table-column label="客户名称" align="center" prop="customerName" min-width="100" :show-overflow-tooltip="true" />
+      <el-table-column label="客户类型" align="center" prop="customerType" min-width="80">
         <template slot-scope="scope">
-          <span>{{ getOptionLabel(customerTypeOptions, scope.row.customerType) }}</span>
+          <span>{{ getOptionLabel(dict.type.pet_customer_type, scope.row.customerType) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="联系人" align="center" prop="contactName" width="120" />
-      <el-table-column label="联系电话" align="center" prop="contactPhone" width="140" />
-      <el-table-column label="业务员" align="center" prop="salespersonName" width="120" />
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      <el-table-column label="联系人" align="center" prop="contactName" min-width="80" />
+      <el-table-column label="联系电话" align="center" prop="contactPhone" min-width="90" />
+      <el-table-column label="业务员" align="center" prop="salespersonName" min-width="80" />
+      <el-table-column label="状态" align="center" prop="status" min-width="75">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" prop="createTime" min-width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="380">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="180">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-info" @click="handleShowDetail(scope.row)"
             v-hasPermi="['pet:customer:detail']">详情</el-button>
@@ -107,7 +107,7 @@
           <el-col :span="12">
             <el-form-item label="客户类型" prop="customerType">
               <el-select v-model="form.customerType" placeholder="请选择客户类型" style="width: 100%">
-                <el-option v-for="item in customerTypeOptions" :key="item.value" :label="item.label"
+                <el-option v-for="item in dict.type.pet_customer_type" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
             </el-form-item>
@@ -177,29 +177,29 @@
 
     <el-dialog :title="historyTitle" :visible.sync="historyOpen" width="1180px" append-to-body>
       <el-table v-loading="historyLoading" :data="historyOrderList">
-        <el-table-column label="订单ID" align="center" prop="orderId" width="90" />
-        <el-table-column label="销售单号" align="center" prop="orderNo" width="180" />
-        <el-table-column label="订单日期" align="center" prop="orderDate" width="120">
+        <el-table-column label="订单ID" align="center" prop="orderId" min-width="75" />
+        <el-table-column label="销售单号" align="center" prop="orderNo" min-width="100" />
+        <el-table-column label="订单日期" align="center" prop="orderDate" min-width="80">
           <template slot-scope="scope">
             <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="业务员" align="center" prop="salespersonName" width="120" />
-        <el-table-column label="合计数量" align="center" prop="totalQty" width="110" />
-        <el-table-column label="应收金额" align="center" prop="receivableAmount" width="120" />
-        <el-table-column label="单据状态" align="center" prop="status" width="110">
+        <el-table-column label="业务员" align="center" prop="salespersonName" min-width="80" />
+        <el-table-column label="合计数量" align="center" prop="totalQty" min-width="80" />
+        <el-table-column label="应收金额" align="center" prop="receivableAmount" min-width="80" />
+        <el-table-column label="单据状态" align="center" prop="status" min-width="80">
           <template slot-scope="scope">
             <el-tag size="mini" :type="saleStatusTagType(scope.row.status)">{{ getSaleStatusLabel(scope.row.status)
             }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="审批状态" align="center" prop="approvalStatus" width="110">
+        <el-table-column label="审批状态" align="center" prop="approvalStatus" min-width="80">
           <template slot-scope="scope">
             <el-tag size="mini" :type="approvalTagType(scope.row.approvalStatus)">{{
               getApprovalStatusLabel(scope.row.approvalStatus) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="出库状态" align="center" prop="outboundStatus" width="110">
+        <el-table-column label="出库状态" align="center" prop="outboundStatus" min-width="80">
           <template slot-scope="scope">
             <el-tag size="mini" :type="outboundTagType(scope.row.outboundStatus)">{{
               getOutboundStatusLabel(scope.row.outboundStatus) }}</el-tag>
@@ -228,7 +228,7 @@
                 <p><strong>客户名称：</strong>{{ detailData.customerName }}</p>
               </el-col>
               <el-col :span="6">
-                <p><strong>客户类型：</strong>{{ getOptionLabel(customerTypeOptions, detailData.customerType) }}</p>
+                <p><strong>客户类型：</strong>{{ getOptionLabel(dict.type.pet_customer_type, detailData.customerType) }}</p>
               </el-col>
               <el-col :span="6">
                 <p><strong>状态：</strong>{{ getOptionLabel(dict.type.sys_normal_disable, detailData.status) }}</p>
@@ -275,22 +275,22 @@
                   <span>{{ scope.row.content }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="跟进方式" align="center" prop="followType" width="120">
+              <el-table-column label="跟进方式" align="center" prop="followType" min-width="80">
                 <template slot-scope="scope">
                   <span>{{ getFollowTypeLabel(scope.row.followType) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="跟进日期" align="center" prop="followDate" width="150">
+              <el-table-column label="跟进日期" align="center" prop="followDate" min-width="90">
                 <template slot-scope="scope">
                   <span>{{ parseTime(scope.row.followDate, '{y}-{m}-{d}') }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="下次跟进" align="center" prop="nextFollowTime" width="150">
+              <el-table-column label="下次跟进" align="center" prop="nextFollowTime" min-width="90">
                 <template slot-scope="scope">
                   <span>{{ scope.row.nextFollowTime ? parseTime(scope.row.nextFollowTime, '{y}-{m}-{d}') : '-' }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="跟进人员" align="center" prop="ownerName" width="120" />
+              <el-table-column label="跟进人员" align="center" prop="ownerName" min-width="80" />
             </el-table>
             <div v-if="detailFollowList.length === 0" style="text-align: center; color: #999; padding: 20px">暂无跟进记录
             </div>
@@ -334,7 +334,7 @@ import { hasNonNegativeNumber, normalizeFixedNumber } from "@/utils/petFormNumbe
 
 export default {
   name: "PetCustomer",
-  dicts: ['sys_normal_disable'],
+  dicts: ['sys_normal_disable', 'pet_customer_type'],
   data() {
     return {
       loading: true,
@@ -369,11 +369,6 @@ export default {
         headers: { Authorization: "Bearer " + getToken() },
         url: process.env.VUE_APP_BASE_API + "/pet/customer/importData"
       },
-      customerTypeOptions: [
-        { label: "普通客户", value: "NORMAL" },
-        { label: "经销客户", value: "DEALER" },
-        { label: "VIP客户", value: "VIP" }
-      ],
       saleStatusOptions: [
         { label: "草稿", value: "draft" },
         { label: "已提交", value: "submitted" },
@@ -435,8 +430,17 @@ export default {
       })
     },
     getOptionLabel(options, value) {
-      const match = options.find(item => item.value === value)
+      const normalizedOptions = Array.isArray(options) ? options : []
+      const match = normalizedOptions.find(item => item.value === value)
       return match ? match.label : value
+    },
+    getCustomerTypeOptions() {
+      const dictOptions = this.dict && this.dict.type ? this.dict.type.pet_customer_type : []
+      return Array.isArray(dictOptions) ? dictOptions : []
+    },
+    getDefaultCustomerType() {
+      const [firstOption] = this.getCustomerTypeOptions()
+      return firstOption && firstOption.value ? firstOption.value : "NORMAL"
     },
     getFollowTypeLabel(value) {
       const found = this.followTypeOptions.find(item => item.value === value)
@@ -451,7 +455,7 @@ export default {
         customerId: undefined,
         customerCode: undefined,
         customerName: undefined,
-        customerType: "NORMAL",
+        customerType: this.getDefaultCustomerType(),
         contactName: undefined,
         contactPhone: undefined,
         province: undefined,

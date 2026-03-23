@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container pet-page">
     <el-form ref="queryForm" :model="queryParams" size="small" :inline="true" v-show="showSearch" label-width="88px">
       <el-form-item label="客户名称" prop="customerName">
         <el-input v-model="queryParams.customerName" placeholder="请输入客户名称" clearable @keyup.enter.native="handleQuery" />
@@ -47,26 +47,26 @@
 
     <el-table v-loading="loading" :data="followList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="跟进ID" align="center" prop="followId" width="90" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="跟进时间" align="center" prop="followDate" width="170">
+      <el-table-column label="跟进ID" align="center" prop="followId" min-width="75" />
+      <el-table-column label="客户名称" align="center" prop="customerName" min-width="90" :show-overflow-tooltip="true" />
+      <el-table-column label="跟进时间" align="center" prop="followDate" min-width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.followDate, '{y}-{m}-{d} {h}:{i}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="跟进方式" align="center" prop="followType" width="120">
+      <el-table-column label="跟进方式" align="center" prop="followType" min-width="80">
         <template slot-scope="scope">
           <span>{{ getFollowTypeLabel(scope.row.followType) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="跟进内容" align="center" prop="content" min-width="280" :show-overflow-tooltip="true" />
-      <el-table-column label="下次跟进" align="center" prop="nextFollowTime" width="170">
+      <el-table-column label="跟进内容" align="center" prop="content" min-width="130" :show-overflow-tooltip="true" />
+      <el-table-column label="下次跟进" align="center" prop="nextFollowTime" min-width="100">
         <template slot-scope="scope">
           <span>{{ scope.row.nextFollowTime ? parseTime(scope.row.nextFollowTime, '{y}-{m}-{d} {h}:{i}') : '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="跟进人" align="center" prop="ownerName" width="120" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="160">
+      <el-table-column label="跟进人" align="center" prop="ownerName" min-width="80" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="150">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['pet:customerFollow:edit']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['pet:customerFollow:remove']">删除</el-button>

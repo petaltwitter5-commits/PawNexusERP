@@ -1,5 +1,7 @@
 <template>
-  <pet-base-customer />
+  <div class="pet-page">
+    <pet-base-customer />
+  </div>
 </template>
 
 <script>
