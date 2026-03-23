@@ -62,6 +62,7 @@
 
     <el-table v-loading="loading" :data="saleOrderList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <!-- <el-table-column label="订单ID" align="center" prop="orderId" width="100" /> -->
       <el-table-column label="销售单号" align="center" prop="orderNo" width="180" />
       <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
       <el-table-column label="发货仓库" align="center" prop="warehouseName" width="140" />

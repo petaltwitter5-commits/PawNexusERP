@@ -19,6 +19,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.pet.domain.PetApprovalActionRequest;
 import com.ruoyi.pet.domain.PetPurchaseOrder;
 import com.ruoyi.pet.service.IPetPurchaseOrderService;
 
@@ -100,16 +101,18 @@ public class PetPurchaseOrderController extends BaseController
     @PreAuthorize("@ss.hasPermi('pet:purchaseOrder:approve')")
     @Log(title = "采购订单", businessType = BusinessType.UPDATE)
     @PostMapping("/approve/{orderId}")
-    public AjaxResult approve(@PathVariable Long orderId)
+    public AjaxResult approve(@PathVariable Long orderId, @Validated @RequestBody(required = false) PetApprovalActionRequest actionRequest)
     {
-        return toAjax(purchaseOrderService.approvePetPurchaseOrder(orderId, getUsername()));
+        String opinion = actionRequest == null ? null : actionRequest.getOpinion();
+        return toAjax(purchaseOrderService.approvePetPurchaseOrder(orderId, getUsername(), opinion));
     }
 
     @PreAuthorize("@ss.hasPermi('pet:purchaseOrder:reject')")
     @Log(title = "采购订单", businessType = BusinessType.UPDATE)
     @PostMapping("/reject/{orderId}")
-    public AjaxResult reject(@PathVariable Long orderId)
+    public AjaxResult reject(@PathVariable Long orderId, @Validated @RequestBody(required = false) PetApprovalActionRequest actionRequest)
     {
-        return toAjax(purchaseOrderService.rejectPetPurchaseOrder(orderId, getUsername()));
+        String opinion = actionRequest == null ? null : actionRequest.getOpinion();
+        return toAjax(purchaseOrderService.rejectPetPurchaseOrder(orderId, getUsername(), opinion));
     }
 }

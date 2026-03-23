@@ -39,6 +39,7 @@
 
     <el-table v-loading="loading" :data="exchangeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <!-- <el-table-column label="换货单ID" align="center" prop="exchangeId" width="100" /> -->
       <el-table-column label="换货单号" align="center" prop="exchangeNo" width="180" />
       <el-table-column label="原销售单号" align="center" prop="saleOrderNo" width="170" />
       <el-table-column label="客户名称" align="center" prop="customerName" min-width="140" :show-overflow-tooltip="true" />

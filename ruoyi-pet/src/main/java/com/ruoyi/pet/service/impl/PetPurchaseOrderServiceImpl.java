@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.pet.domain.PetApprovalLog;
 import com.ruoyi.pet.domain.PetProduct;
 import com.ruoyi.pet.domain.PetPurchaseOrder;
 import com.ruoyi.pet.domain.PetPurchaseOrderItem;
@@ -21,6 +22,7 @@ import com.ruoyi.pet.mapper.PetProductMapper;
 import com.ruoyi.pet.mapper.PetPurchaseOrderMapper;
 import com.ruoyi.pet.mapper.PetSupplierMapper;
 import com.ruoyi.pet.mapper.PetWarehouseMapper;
+import com.ruoyi.pet.service.IPetApprovalLogService;
 import com.ruoyi.pet.service.IPetPurchaseOrderService;
 
 @Service
@@ -32,6 +34,10 @@ public class PetPurchaseOrderServiceImpl implements IPetPurchaseOrderService
     private static final String STATUS_REJECTED = "rejected";
     private static final String APPROVAL_PENDING = "pending";
     private static final String RECEIPT_PENDING = "pending";
+    private static final String BIZ_TYPE_PURCHASE_ORDER = "PURCHASE_ORDER";
+    private static final String ACTION_SUBMIT = "submit";
+    private static final String ACTION_APPROVE = "approve";
+    private static final String ACTION_REJECT = "reject";
 
     @Autowired
     private PetPurchaseOrderMapper purchaseOrderMapper;
@@ -45,6 +51,9 @@ public class PetPurchaseOrderServiceImpl implements IPetPurchaseOrderService
     @Autowired
     private PetWarehouseMapper warehouseMapper;
 
+    @Autowired
+    private IPetApprovalLogService approvalLogService;
+
     @Override
     public PetPurchaseOrder selectPetPurchaseOrderById(Long orderId)
     {
@@ -52,6 +61,7 @@ public class PetPurchaseOrderServiceImpl implements IPetPurchaseOrderService
         if (StringUtils.isNotNull(purchaseOrder))
         {
             purchaseOrder.setItemList(purchaseOrderMapper.selectPetPurchaseOrderItemList(orderId));
+            purchaseOrder.setApprovalLogList(approvalLogService.selectPetApprovalLogList(BIZ_TYPE_PURCHASE_ORDER, orderId));
         }
         return purchaseOrder;
     }
@@ -129,43 +139,66 @@ public class PetPurchaseOrderServiceImpl implements IPetPurchaseOrderService
             throw new ServiceException("采购单号已存在");
         }
         purchaseOrder.setItemList(itemList);
+        String fromStatus = purchaseOrder.getApprovalStatus();
         purchaseOrder.setStatus(STATUS_SUBMITTED);
         purchaseOrder.setApprovalStatus(APPROVAL_PENDING);
         purchaseOrder.setReviewById(null);
         purchaseOrder.setReviewByName(null);
         purchaseOrder.setReviewTime(null);
         purchaseOrder.setUpdateBy(updateBy);
-        return purchaseOrderMapper.updatePetPurchaseOrderStatus(purchaseOrder);
+        int rows = purchaseOrderMapper.updatePetPurchaseOrderStatus(purchaseOrder);
+        if (rows > 0)
+        {
+            insertApprovalLog(purchaseOrder, ACTION_SUBMIT, fromStatus, APPROVAL_PENDING, null, updateBy);
+        }
+        return rows;
     }
 
     @Transactional
     @Override
-    public int approvePetPurchaseOrder(Long orderId, String updateBy)
+    public int approvePetPurchaseOrder(Long orderId, String updateBy, String opinion)
     {
         PetPurchaseOrder purchaseOrder = getRequiredPurchaseOrder(orderId);
         assertPendingApproval(purchaseOrder);
+        String fromStatus = purchaseOrder.getApprovalStatus();
         purchaseOrder.setStatus(STATUS_APPROVED);
         purchaseOrder.setApprovalStatus(STATUS_APPROVED);
         purchaseOrder.setReviewById(SecurityUtils.getUserId());
         purchaseOrder.setReviewByName(getCurrentOperatorName());
         purchaseOrder.setReviewTime(new Date());
         purchaseOrder.setUpdateBy(updateBy);
-        return purchaseOrderMapper.updatePetPurchaseOrderStatus(purchaseOrder);
+        int rows = purchaseOrderMapper.updatePetPurchaseOrderStatus(purchaseOrder);
+        if (rows > 0)
+        {
+            insertApprovalLog(purchaseOrder, ACTION_APPROVE, fromStatus, STATUS_APPROVED, opinion, updateBy);
+        }
+        return rows;
     }
 
     @Transactional
     @Override
-    public int rejectPetPurchaseOrder(Long orderId, String updateBy)
+    public int rejectPetPurchaseOrder(Long orderId, String updateBy, String opinion)
     {
         PetPurchaseOrder purchaseOrder = getRequiredPurchaseOrder(orderId);
         assertPendingApproval(purchaseOrder);
+        opinion = StringUtils.trim(opinion);
+        if (StringUtils.isEmpty(opinion))
+        {
+            throw new ServiceException("驳回原因不能为空");
+        }
+        String fromStatus = purchaseOrder.getApprovalStatus();
         purchaseOrder.setStatus(STATUS_REJECTED);
         purchaseOrder.setApprovalStatus(STATUS_REJECTED);
         purchaseOrder.setReviewById(SecurityUtils.getUserId());
         purchaseOrder.setReviewByName(getCurrentOperatorName());
         purchaseOrder.setReviewTime(new Date());
         purchaseOrder.setUpdateBy(updateBy);
-        return purchaseOrderMapper.updatePetPurchaseOrderStatus(purchaseOrder);
+        int rows = purchaseOrderMapper.updatePetPurchaseOrderStatus(purchaseOrder);
+        if (rows > 0)
+        {
+            insertApprovalLog(purchaseOrder, ACTION_REJECT, fromStatus, STATUS_REJECTED, opinion, updateBy);
+        }
+        return rows;
     }
 
     private void prepareNewPurchaseOrder(PetPurchaseOrder purchaseOrder)
@@ -378,5 +411,22 @@ public class PetPurchaseOrderServiceImpl implements IPetPurchaseOrderService
     private String generateOrderNo()
     {
         return "PO" + DateUtils.dateTimeNow() + IdUtils.fastSimpleUUID().substring(0, 4).toUpperCase();
+    }
+
+    private void insertApprovalLog(PetPurchaseOrder purchaseOrder, String action, String fromStatus, String toStatus, String opinion, String updateBy)
+    {
+        PetApprovalLog approvalLog = new PetApprovalLog();
+        approvalLog.setBizType(BIZ_TYPE_PURCHASE_ORDER);
+        approvalLog.setBizId(purchaseOrder.getOrderId());
+        approvalLog.setBizNo(purchaseOrder.getOrderNo());
+        approvalLog.setAction(action);
+        approvalLog.setFromStatus(fromStatus);
+        approvalLog.setToStatus(toStatus);
+        approvalLog.setOpinion(StringUtils.trim(opinion));
+        approvalLog.setApproverId(SecurityUtils.getUserId());
+        approvalLog.setApproverName(getCurrentOperatorName());
+        approvalLog.setActionTime(new Date());
+        approvalLog.setCreateBy(updateBy);
+        approvalLogService.insertPetApprovalLog(approvalLog);
     }
 }

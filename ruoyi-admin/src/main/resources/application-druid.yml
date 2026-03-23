@@ -6,9 +6,9 @@ spring:
         druid:
             # 主库数据源
             master:
-                url: ${DB_URL:jdbc:mysql://localhost:3306/ry-vue?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8}
-                username: ${DB_USERNAME:root}
-                password: ${DB_PASSWORD:}
+                url: ${DB_URL:jdbc:mysql://43.138.113.170:3307/ry-vue?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8}
+                username: user
+                password: XOYBFeme8inSDX1
             # 从库数据源
             slave:
                 # 从数据源开关/默认关闭

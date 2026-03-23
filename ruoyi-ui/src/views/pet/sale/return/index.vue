@@ -55,6 +55,7 @@
 
     <el-table v-loading="loading" :data="saleReturnList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <!-- <el-table-column label="退货单ID" align="center" prop="returnId" width="100" /> -->
       <el-table-column label="退货单号" align="center" prop="returnNo" width="180" />
       <el-table-column label="销售单号" align="center" prop="saleOrderNo" width="180" />
       <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />

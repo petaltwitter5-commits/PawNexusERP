@@ -50,7 +50,7 @@
 
     <el-table v-loading="loading" :data="purchaseReceiptList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="入库单ID" align="center" prop="receiptId" width="100" />
+      <!-- <el-table-column label="入库单ID" align="center" prop="receiptId" width="100" /> -->
       <el-table-column label="入库单号" align="center" prop="receiptNo" width="180" />
       <el-table-column label="采购单号" align="center" prop="purchaseOrderNo" width="180" />
       <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="160" :show-overflow-tooltip="true" />
@@ -69,12 +69,12 @@
       </el-table-column>
       <el-table-column label="完成时间" align="center" prop="finishTime" width="180">
         <template slot-scope="scope">
-          <span>{{ scope.row.finishTime ? parseTime(scope.row.finishTime) : '-' }}</span>
+          <span>{{ scope.row.finishTime ? parseTime(scope.row.finishTime, '{y}-{m}-{d}') : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="300">
