@@ -738,7 +738,7 @@ export default {
     },
     latestRejectOpinion() {
       const logs = this.form.approvalLogList || []
-      const latestRejectLog = logs.find(item => item.action === "reject" && item.opinion)
+      const latestRejectLog = [...logs].reverse().find(item => item.action === "reject" && item.opinion)
       return latestRejectLog ? latestRejectLog.opinion : ""
     },
     getOptionLabel(options, value) {
