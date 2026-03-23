@@ -55,12 +55,12 @@
 
     <el-table v-loading="loading" :data="purchaseReturnList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="退货单ID" align="center" prop="returnId" min-width="75" />
-      <el-table-column label="退货单号" align="center" prop="returnNo" min-width="90" />
-      <el-table-column label="采购单号" align="center" prop="purchaseOrderNo" min-width="90" />
-      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="80" :show-overflow-tooltip="true" />
-      <el-table-column label="退货仓库" align="center" prop="warehouseName" min-width="80" />
-      <el-table-column label="退货日期" align="center" prop="returnDate" min-width="80">
+      <!-- <el-table-column label="退货单ID" align="center" prop="returnId" width="100" /> -->
+      <el-table-column label="退货单号" align="center" prop="returnNo" width="180" />
+      <el-table-column label="采购单号" align="center" prop="purchaseOrderNo" width="180" />
+      <el-table-column label="供应商名称" align="center" prop="supplierName" min-width="160" :show-overflow-tooltip="true" />
+      <el-table-column label="退货仓库" align="center" prop="warehouseName" width="140" />
+      <el-table-column label="退货日期" align="center" prop="returnDate" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.returnDate, '{y}-{m}-{d}') }}</span>
         </template>
@@ -79,12 +79,12 @@
       </el-table-column>
       <el-table-column label="审核时间" align="center" prop="reviewTime" min-width="80">
         <template slot-scope="scope">
-          <span>{{ scope.row.reviewTime ? parseTime(scope.row.reviewTime) : '-' }}</span>
+          <span>{{ scope.row.reviewTime ? parseTime(scope.row.reviewTime, '{y}-{m}-{d}') : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" min-width="80">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="160">

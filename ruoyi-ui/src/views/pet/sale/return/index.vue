@@ -55,11 +55,12 @@
 
     <el-table v-loading="loading" :data="saleReturnList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="退货单号" align="center" prop="returnNo" min-width="100" />
-      <el-table-column label="销售单号" align="center" prop="saleOrderNo" min-width="100" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="90" :show-overflow-tooltip="true" />
-      <el-table-column label="退回仓库" align="center" prop="warehouseName" min-width="90" />
-      <el-table-column label="退货日期" align="center" prop="returnDate" min-width="80">
+      <!-- <el-table-column label="退货单ID" align="center" prop="returnId" width="100" /> -->
+      <el-table-column label="退货单号" align="center" prop="returnNo" width="180" />
+      <el-table-column label="销售单号" align="center" prop="saleOrderNo" width="180" />
+      <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
+      <el-table-column label="退回仓库" align="center" prop="warehouseName" width="140" />
+      <el-table-column label="退货日期" align="center" prop="returnDate" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.returnDate, '{y}-{m}-{d}') }}</span>
         </template>

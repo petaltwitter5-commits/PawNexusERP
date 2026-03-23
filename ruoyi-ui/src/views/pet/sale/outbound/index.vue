@@ -50,11 +50,12 @@
 
     <el-table v-loading="loading" :data="saleOutboundList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="出库单号" align="center" prop="outboundNo" min-width="100" />
-      <el-table-column label="销售单号" align="center" prop="saleOrderNo" min-width="100" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="90" :show-overflow-tooltip="true" />
-      <el-table-column label="出库仓库" align="center" prop="warehouseName" min-width="90" />
-      <el-table-column label="出库日期" align="center" prop="outboundDate" min-width="80">
+      <!-- <el-table-column label="出库单ID" align="center" prop="outboundId" width="100" /> -->
+      <el-table-column label="出库单号" align="center" prop="outboundNo" width="180" />
+      <el-table-column label="销售单号" align="center" prop="saleOrderNo" width="180" />
+      <el-table-column label="客户名称" align="center" prop="customerName" min-width="160" :show-overflow-tooltip="true" />
+      <el-table-column label="出库仓库" align="center" prop="warehouseName" width="140" />
+      <el-table-column label="出库日期" align="center" prop="outboundDate" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
@@ -73,7 +74,7 @@
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" min-width="100">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime, ) }}</span>
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="180">

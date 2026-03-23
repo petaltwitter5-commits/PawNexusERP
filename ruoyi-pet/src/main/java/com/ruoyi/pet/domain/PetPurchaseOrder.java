@@ -77,6 +77,8 @@ public class PetPurchaseOrder extends BaseEntity
 
     private List<PetPurchaseOrderItem> itemList;
 
+    private List<PetApprovalLog> approvalLogList;
+
     public Long getOrderId()
     {
         return orderId;
@@ -285,6 +287,16 @@ public class PetPurchaseOrder extends BaseEntity
         this.itemList = itemList;
     }
 
+    public List<PetApprovalLog> getApprovalLogList()
+    {
+        return approvalLogList;
+    }
+
+    public void setApprovalLogList(List<PetApprovalLog> approvalLogList)
+    {
+        this.approvalLogList = approvalLogList;
+    }
+
     @Override
     public String toString()
     {
@@ -313,6 +325,7 @@ public class PetPurchaseOrder extends BaseEntity
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .append("itemList", getItemList())
+            .append("approvalLogList", getApprovalLogList())
             .toString();
     }
 }

@@ -39,10 +39,11 @@
 
     <el-table v-loading="loading" :data="exchangeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="换货单号" align="center" prop="exchangeNo" min-width="100" />
-      <el-table-column label="原销售单号" align="center" prop="saleOrderNo" min-width="100" />
-      <el-table-column label="客户名称" align="center" prop="customerName" min-width="90" :show-overflow-tooltip="true" />
-      <el-table-column label="换货模式" align="center" prop="exchangeMode" min-width="90">
+      <!-- <el-table-column label="换货单ID" align="center" prop="exchangeId" width="100" /> -->
+      <el-table-column label="换货单号" align="center" prop="exchangeNo" width="180" />
+      <el-table-column label="原销售单号" align="center" prop="saleOrderNo" width="170" />
+      <el-table-column label="客户名称" align="center" prop="customerName" min-width="140" :show-overflow-tooltip="true" />
+      <el-table-column label="换货模式" align="center" prop="exchangeMode" width="130">
         <template slot-scope="scope">
           <span>{{ getModeLabel(scope.row.exchangeMode) }}</span>
         </template>
