@@ -119,27 +119,37 @@
     <el-table v-loading="loading" :data="detailList">
       <el-table-column label="采购单号" align="center" prop="orderNo" min-width="100" />
       <el-table-column label="供应商" align="center" prop="supplierName" min-width="100" :show-overflow-tooltip="true" />
-      <el-table-column label="订单日期" align="center" prop="orderDate" min-width="80">
+      <el-table-column label="订单日期" align="center" prop="orderDate" min-width="100">
         <template slot-scope="scope">
-          <el-tag size="mini" :type="statusTagType(scope.row.status)">{{
-            statusLabel(scope.row.status)
-          }}</el-tag>
+          <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="合计数量" align="center" prop="totalQty" min-width="80" />
       <el-table-column label="采购金额" align="center" prop="totalAmount" min-width="80" />
       <el-table-column label="已付金额" align="center" prop="paidAmount" min-width="80" />
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" min-width="80">
+      <el-table-column label="审批状态" align="center" prop="approvalStatus" min-width="90">
         <template slot-scope="scope">
           <el-tag
             size="mini"
-            :type="receiptTagType(scope.row.receiptStatus)"
-            >{{ receiptLabel(scope.row.receiptStatus) }}</el-tag
+            :type="approvalTagType(scope.row.approvalStatus)"
+            >{{ approvalLabel(scope.row.approvalStatus) }}</el-tag
           >
         </template>
       </el-table-column>
-      <el-table-column label="入库状态" align="center" prop="receiptStatus" min-width="80" />
-      <el-table-column label="单据状态" align="center" prop="status" min-width="80" />
+      <el-table-column label="入库状态" align="center" prop="receiptStatus" min-width="90">
+        <template slot-scope="scope">
+          <el-tag size="mini" :type="receiptTagType(scope.row.receiptStatus)">
+            {{ receiptLabel(scope.row.receiptStatus) }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="单据状态" align="center" prop="status" min-width="90">
+        <template slot-scope="scope">
+          <el-tag size="mini" :type="statusTagType(scope.row.status)">
+            {{ statusLabel(scope.row.status) }}
+          </el-tag>
+        </template>
+      </el-table-column>
     </el-table>
 
     <pagination
